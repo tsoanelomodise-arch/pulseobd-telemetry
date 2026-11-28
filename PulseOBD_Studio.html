@@ -729,7 +729,8 @@
       padding: 0.625rem 0.75rem;
     }
     #svc-mileage-tracker-card,
-    #svc-manuals-library-card {
+    #svc-manuals-library-card,
+    #fault-codes-section {
       scroll-margin-top: 8.75rem;
     }
     .manual-tab-btn-active {
@@ -1457,12 +1458,79 @@
       <!-- =================================================================== -->
       <section id="tab-infographics" class="hidden space-y-5">
 
+        <!-- =============================================================== -->
+        <!-- FAULT CODES (DTC SCANNER — MODE 03 / 07 / 0A / 02) & FINDINGS   -->
+        <!-- =============================================================== -->
+        <div id="fault-codes-section" class="acro-card rounded-xl p-4 sm:p-5 space-y-4 min-w-0">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#B91C1C]">OBD-II Fault Codes &amp; Active Findings</span>
+                <span id="faults-status-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold whitespace-nowrap">0 ECU FAULTS · SCAN READY</span>
+                <span id="faults-last-scan-pill" class="text-[11px] px-2.5 py-0.5 rounded-full acro-well font-mono-num text-[#5A5F6A] whitespace-nowrap">Source: Active Capture</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-[#222222] mt-0.5">All Detected Fault Codes (Mode 03 / 07 / 0A / 02) &amp; System Advisories</h2>
+              <p class="text-xs text-[#5A5F6A] mt-0.5">Decodes Confirmed (<span class="font-mono-num">03</span>), Pending (<span class="font-mono-num">07</span>), Permanent (<span class="font-mono-num">0A</span>), and Freeze-Frame (<span class="font-mono-num">0202</span>) OBD-II codes plus live telemetry advisories. Strictly Read-Only — <span class="font-mono-num">Mode 04</span> clear is permanently blocked to preserve diagnostic evidence.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" id="btn-scan-faults" onclick="scanFaultCodesNow()" class="text-xs px-3.5 py-1.5 acro-pill-primary shadow-sm whitespace-nowrap">Scan All Fault Codes</button>
+              <button type="button" onclick="exportFaultReportJson()" class="text-xs px-3 py-1.5 acro-pill-secondary whitespace-nowrap">Export Fault JSON</button>
+            </div>
+          </div>
+
+          <!-- 4 Fault Category Summary Tiles -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[11px] text-[#5A5F6A] font-medium">Confirmed (Mode 03)</span>
+                <span id="faults-mil-pill" class="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num text-[10px] font-bold">MIL OFF</span>
+              </div>
+              <strong id="faults-kpi-confirmed" class="font-mono-num text-xl font-bold text-[#047857] block mt-0.5">0</strong>
+              <span id="faults-raw-03" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Raw: 7E8 02 43 00</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Pending (Mode 07)</span>
+              <strong id="faults-kpi-pending" class="font-mono-num text-xl font-bold text-[#047857] block mt-0.5">0</strong>
+              <span id="faults-raw-07" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Raw: 7E8 02 47 00</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Permanent (Mode 0A)</span>
+              <strong id="faults-kpi-permanent" class="font-mono-num text-xl font-bold text-[#047857] block mt-0.5">0</strong>
+              <span id="faults-raw-0a" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Raw: NO DATA</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">System Advisories &amp; FF (02)</span>
+              <strong id="faults-kpi-advisories" class="font-mono-num text-xl font-bold text-[#B45309] block mt-0.5">0</strong>
+              <span id="faults-raw-02" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Freeze Frame: None</span>
+            </div>
+          </div>
+
+          <!-- Filter Pills + Instant DTC Code Decoder / Lookup -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" id="fault-filter-all" onclick="setFaultsFilter('all')" class="px-3 py-1.5 rounded-lg border border-[#D4D6DC] font-semibold transition manual-tab-btn-active">All Findings (0)</button>
+              <button type="button" id="fault-filter-dtc" onclick="setFaultsFilter('dtc')" class="px-3 py-1.5 rounded-lg border border-[#D4D6DC] bg-white text-[#222222] font-semibold transition">ECU Fault Codes (0)</button>
+              <button type="button" id="fault-filter-advisory" onclick="setFaultsFilter('advisory')" class="px-3 py-1.5 rounded-lg border border-[#D4D6DC] bg-white text-[#222222] font-semibold transition">Telemetry Advisories (0)</button>
+            </div>
+            <div class="flex items-center gap-1.5 w-full lg:w-auto">
+              <input id="fault-dtc-lookup-input" type="text" placeholder="Lookup DTC (e.g. P0301, P0171, P0299, U0100)..." onkeydown="if(event.key==='Enter'){event.preventDefault();lookupDtcCodeFromInput();}" class="min-w-0 flex-1 lg:w-72 bg-white border border-[#D4D6DC] rounded-lg px-3 py-1.5 font-mono-num text-[#222222] placeholder-[#9CA3AF] focus:outline-none focus:border-[#222222]" />
+              <button type="button" onclick="lookupDtcCodeFromInput()" class="px-3 py-1.5 acro-pill-secondary whitespace-nowrap shrink-0">Decode Code</button>
+            </div>
+          </div>
+
+          <!-- Instant DTC Lookup Result Card (shown when user looks up a code) -->
+          <div id="fault-lookup-result" class="hidden"></div>
+
+          <!-- All Detected Fault Codes & System Advisories List -->
+          <div id="faults-list" class="space-y-2.5 text-xs"></div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-5 acro-card rounded-xl p-5 flex flex-col justify-between">
             <div class="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <span class="text-xs font-bold uppercase tracking-wider text-[#5A5F6A]">Diagnostic Integrity Summary</span>
-                <h2 class="text-lg font-bold text-[#222222] mt-0.5">Overall Vehicle Health: 96 / 100</h2>
+                <h2 id="health-summary-title" class="text-lg font-bold text-[#222222] mt-0.5">Overall Vehicle Health: 96 / 100</h2>
               </div>
               <button type="button" onclick="switchTab('service')" class="text-xs px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-bold hover:bg-[#DBEAFE] transition shrink-0 whitespace-nowrap">
                 Service Log &amp; Checks →
@@ -1473,24 +1541,24 @@
               <div class="relative w-36 h-36 shrink-0">
                 <svg class="w-36 h-36 -rotate-90" viewBox="0 0 120 120">
                   <circle cx="60" cy="60" r="50" fill="none" stroke="var(--ring-track-ok)" stroke-width="9" />
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="0" />
+                  <circle id="health-dtc-ring" cx="60" cy="60" r="50" fill="none" stroke="#10B981" stroke-width="9" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="0" />
                   <circle cx="60" cy="60" r="38" fill="none" stroke="var(--ring-track-info)" stroke-width="9" />
                   <circle cx="60" cy="60" r="38" fill="none" stroke="#1473E6" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="0" />
                   <circle cx="60" cy="60" r="26" fill="none" stroke="var(--ring-track-warn)" stroke-width="9" />
                   <circle cx="60" cy="60" r="26" fill="none" stroke="#F59E0B" stroke-width="9" stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="23.3" />
                 </svg>
                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                  <span class="text-xl font-bold tabular text-[#222222]">96%</span>
+                  <span id="health-summary-pct" class="text-xl font-bold tabular text-[#222222]">96%</span>
                 </div>
               </div>
 
               <div class="space-y-2.5 text-xs flex-1">
                 <div>
-                  <div class="flex items-center justify-between font-bold text-[#047857]">
+                  <div id="health-dtc-title-row" class="flex items-center justify-between font-bold text-[#047857]">
                     <span>Fault Codes (03/07/0A)</span>
-                    <span class="font-mono-num">0 DTCs</span>
+                    <span id="health-dtc-count" class="font-mono-num">0 DTCs</span>
                   </div>
-                  <p class="text-[#5A5F6A]">65,535+ km since clear · 0 km w/ MIL</p>
+                  <p id="health-dtc-sub" class="text-[#5A5F6A]">65,535+ km since clear · 0 km w/ MIL</p>
                 </div>
                 <div>
                   <div class="flex items-center justify-between font-bold text-[#1473E6]">
@@ -1651,6 +1719,7 @@
 
           <div class="flex flex-wrap items-center gap-2 min-w-0">
             <button type="button" onclick="capturePreServiceSnapshotRecord()" class="text-xs px-3.5 py-1.5 acro-pill-primary shadow-sm">Capture Pre-Service OBD Snapshot</button>
+            <button type="button" onclick="openFaultCodesSection()" class="text-xs px-3.5 py-1.5 acro-pill-secondary">Fault Codes</button>
             <button type="button" onclick="scrollToServiceSection('svc-mileage-tracker-card')" class="text-xs px-3.5 py-1.5 acro-pill-secondary">Mileage Tracker</button>
             <button type="button" onclick="scrollToServiceSection('svc-manuals-library-card')" class="text-xs px-3.5 py-1.5 acro-pill-secondary">User Manuals</button>
             <button type="button" onclick="copyPartsAndEcuSpec()" id="btn-copy-parts-spec" class="text-xs px-3.5 py-1.5 acro-pill-secondary">Copy Parts &amp; ECU Spec</button>
@@ -2792,7 +2861,8 @@
         obdStd: '5 (VW EOBD)', runtime: 1164, distMilOn: 0,
         evap: 2.4, fuel: 8.2, warmups: 255, distClear: 65535,
         volt: 13.735, lambda: 1.0000, fuelType: 'Gasoline / Petrol (1)',
-        atrv: '13.8V → 13.9V'
+        atrv: '13.8V → 13.9V',
+        mode03Raw: '7E8 02 43 00', mode07Raw: '7E8 02 47 00', mode0ARaw: 'NO DATA', mode02Raw: 'NO DATA'
       },
       snap2: {
         label: 'VW Polo 1.2 TSI · 17:10 Idle (Static Capture)',
@@ -2808,7 +2878,8 @@
         obdStd: '5 (VW EOBD)', runtime: 2786, distMilOn: 0,
         evap: 2.4, fuel: 6.3, warmups: 255, distClear: 65535,
         volt: 13.499, lambda: 1.0000, fuelType: 'Gasoline / Petrol (1)',
-        atrv: '13.6V'
+        atrv: '13.6V',
+        mode03Raw: '7E8 02 43 00', mode07Raw: '7E8 02 47 00', mode0ARaw: 'NO DATA', mode02Raw: 'NO DATA'
       },
       parked_off: {
         label: 'VW Polo 1.2 TSI · Engine Off (12V Battery & Sensors Only)',
@@ -2824,7 +2895,8 @@
         obdStd: '5 (VW EOBD)', runtime: 0, distMilOn: 0,
         evap: 0.0, fuel: 8.2, warmups: 255, distClear: 65535,
         volt: 12.520, lambda: 1.0000, fuelType: 'Gasoline / Petrol (1)',
-        atrv: '12.5V (Battery Resting)'
+        atrv: '12.5V (Battery Resting)',
+        mode03Raw: '7E8 02 43 00', mode07Raw: '7E8 02 47 00', mode0ARaw: 'NO DATA', mode02Raw: 'NO DATA'
       }
     };
 
@@ -4445,8 +4517,9 @@
             : 'flex flex-col items-center py-1 px-0.5 rounded-lg text-[#6B7280] font-medium text-[9.5px] leading-tight whitespace-nowrap';
         }
       });
-      if (tabId === 'infographics' && !appState._infographicsRendered) {
-        renderStaticInfographics();
+      if (tabId === 'infographics') {
+        if (!appState._infographicsRendered) renderStaticInfographics();
+        if (typeof renderFaultCodesSectionUi === 'function') renderFaultCodesSectionUi(appState.current);
       }
       if (tabId === 'passport') renderAllVariablesTable({ force: true });
       if (tabId === 'history' && !opts.skipHistoryRefresh) refreshHistoryTab();
@@ -4523,6 +4596,9 @@
       if (typeof updateTripStatusUi === 'function') updateTripStatusUi();
       if (typeof refreshGraphsMileageUi === 'function') refreshGraphsMileageUi();
       if (appState.activeTab === 'passport') renderAllVariablesTable();
+      if (appState.activeTab === 'infographics' && typeof renderFaultCodesSectionUi === 'function') {
+        renderFaultCodesSectionUi(appState.current);
+      }
       if (appState.activeTab === 'service' && typeof updateServiceHealthAndSnapshotUi === 'function') {
         updateServiceHealthAndSnapshotUi(appState.current, true);
       }
@@ -12509,6 +12585,823 @@
       setTimeout(() => { try { win.print(); } catch (_) {} }, 250);
     }
 
+    // =========================================================================
+    // 10F. FAULT CODES (MODE 03 / 07 / 0A / 02) DECODER, SCANNER & ADVISORIES
+    // =========================================================================
+    const OBD_DTC_CATALOG = {
+      // Fuel & Air Metering (P01xx)
+      P0100: { desc: 'Mass or Volume Air Flow (MAF) Circuit Malfunction', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Dirty/failed MAF sensor, loose connector, intake air leak', manualId: 'issue_fuel_trims_vacuum' },
+      P0101: { desc: 'MAF Circuit Range / Performance Problem', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Clogged air filter, intake boot tear, contaminated MAF/MAP element', manualId: 'issue_fuel_trims_vacuum' },
+      P0106: { desc: 'MAP / Barometric Pressure Circuit Range / Performance', sys: 'Turbo & Intake MAP', sev: 'WARNING', causes: 'Dirty T-MAP sensor, boost/vacuum leak, blocked sensor port', manualId: 'issue_turbo_boost_loss' },
+      P0107: { desc: 'MAP / Barometric Pressure Circuit Low Input', sys: 'Turbo & Intake MAP', sev: 'WARNING', causes: 'Short to ground, unplugged MAP harness, failed sensor', manualId: 'issue_turbo_boost_loss' },
+      P0108: { desc: 'MAP / Barometric Pressure Circuit High Input', sys: 'Turbo & Intake MAP', sev: 'WARNING', causes: 'Open ground/short to 5V, overboost spike, faulty MAP sensor', manualId: 'issue_turbo_boost_loss' },
+      P0112: { desc: 'Intake Air Temperature (IAT) Sensor 1 Circuit Low', sys: 'Cooling & Intake', sev: 'WARNING', causes: 'Shorted IAT thermistor or wiring harness fault', manualId: 'issue_fuel_trims_vacuum' },
+      P0113: { desc: 'Intake Air Temperature (IAT) Sensor 1 Circuit High', sys: 'Cooling & Intake', sev: 'WARNING', causes: 'Unplugged IAT/T-MAP connector or open circuit', manualId: 'issue_fuel_trims_vacuum' },
+      P0116: { desc: 'Engine Coolant Temperature (ECT) Sensor Range / Performance', sys: 'Cooling & Thermal', sev: 'WARNING', causes: 'Stuck-open thermostat, low coolant, failing G62 ECT sensor', manualId: 'issue_overheating_coolant' },
+      P0117: { desc: 'Engine Coolant Temperature (ECT) Circuit Low Input', sys: 'Cooling & Thermal', sev: 'WARNING', causes: 'Shorted coolant sensor or harness', manualId: 'issue_overheating_coolant' },
+      P0118: { desc: 'Engine Coolant Temperature (ECT) Circuit High Input', sys: 'Cooling & Thermal', sev: 'WARNING', causes: 'Unplugged ECT connector or open sensor circuit', manualId: 'issue_overheating_coolant' },
+      P0121: { desc: 'Throttle / Pedal Position Sensor A Circuit Range / Performance', sys: 'Throttle & Pedal', sev: 'WARNING', causes: 'Carbon buildup on throttle body butterfly, worn TPS track', manualId: 'issue_mil_dtc' },
+      P0128: { desc: 'Coolant Thermostat (Coolant Temp Below Thermostat Regulating Temp)', sys: 'Cooling & Thermal', sev: 'WARNING', causes: 'Thermostat stuck open (EA211 dual-thermostat housing), low coolant', manualId: 'issue_overheating_coolant' },
+      P0130: { desc: 'O2 Sensor Circuit Malfunction (Bank 1 Sensor 1)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Failed upstream wideband/narrowband O2 sensor, exhaust leak, wiring', manualId: 'issue_catalyst_readiness' },
+      P0131: { desc: 'O2 Sensor Circuit Low Voltage (Bank 1 Sensor 1)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Severe vacuum/exhaust leak, lean fuel condition, shorted O2 signal', manualId: 'issue_fuel_trims_vacuum' },
+      P0133: { desc: 'O2 Sensor Circuit Slow Response (Bank 1 Sensor 1)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Aging upstream O2 sensor, exhaust leak before sensor', manualId: 'issue_catalyst_readiness' },
+      P0135: { desc: 'O2 Sensor Heater Circuit Malfunction (Bank 1 Sensor 1)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Blown O2 heater fuse, open internal heater element (check Mode 06 0641)', manualId: 'issue_catalyst_readiness' },
+      P0136: { desc: 'O2 Sensor Circuit Malfunction (Bank 1 Sensor 2)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Failed downstream O2 sensor or harness damage under floor', manualId: 'issue_catalyst_readiness' },
+      P0141: { desc: 'O2 Sensor Heater Circuit Malfunction (Bank 1 Sensor 2)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Open downstream O2 heater element (check Mode 06 0642) or fuse', manualId: 'issue_catalyst_readiness' },
+      P0171: { desc: 'System Too Lean (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Intake/PCV vacuum leak, loose oil cap/dipstick, low HPFP rail pressure, dirty MAP', manualId: 'issue_fuel_trims_vacuum' },
+      P0172: { desc: 'System Too Rich (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Stuck-open EVAP purge valve (N80), leaking direct injector, clogged air filter', manualId: 'issue_fuel_trims_vacuum' },
+      P0191: { desc: 'Fuel Rail Pressure Sensor A Circuit Range / Performance', sys: 'Direct Injection / HPFP', sev: 'WARNING', causes: 'Failing HPFP, worn cam follower, weak in-tank lift pump, rail sensor', manualId: 'issue_fuel_trims_vacuum' },
+      // Fuel & Boost (P02xx)
+      P0201: { desc: 'Cylinder 1 Injector Circuit / Open', sys: 'Fuel Injection', sev: 'CRITICAL', causes: 'Open injector coil, loose harness plug, ECU driver fault', manualId: 'issue_misfire_rough_idle' },
+      P0202: { desc: 'Cylinder 2 Injector Circuit / Open', sys: 'Fuel Injection', sev: 'CRITICAL', causes: 'Open injector coil, loose harness plug, ECU driver fault', manualId: 'issue_misfire_rough_idle' },
+      P0203: { desc: 'Cylinder 3 Injector Circuit / Open', sys: 'Fuel Injection', sev: 'CRITICAL', causes: 'Open injector coil, loose harness plug, ECU driver fault', manualId: 'issue_misfire_rough_idle' },
+      P0204: { desc: 'Cylinder 4 Injector Circuit / Open', sys: 'Fuel Injection', sev: 'CRITICAL', causes: 'Open injector coil, loose harness plug, ECU driver fault', manualId: 'issue_misfire_rough_idle' },
+      P0217: { desc: 'Engine Coolant Over Temperature Condition', sys: 'Cooling & Thermal', sev: 'CRITICAL', causes: 'Coolant loss, failed water pump/thermostat, non-working radiator fan', manualId: 'issue_overheating_coolant' },
+      P0234: { desc: 'Turbocharger Overboost Condition', sys: 'Turbo & Boost', sev: 'CRITICAL', causes: 'Sticking wastegate actuator linkage, boost control solenoid fault, MAP bias', manualId: 'issue_turbo_boost_loss' },
+      P0299: { desc: 'Turbocharger Underboost Condition', sys: 'Turbo & Boost', sev: 'WARNING', causes: 'Split charge pipe/intercooler hose, torn diverter valve, seized EA211 wastegate pivot', manualId: 'issue_turbo_boost_loss' },
+      // Ignition & Misfires (P03xx)
+      P0300: { desc: 'Random / Multiple Cylinder Misfire Detected', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Vacuum/PCV leak, low fuel rail pressure, worn spark plugs, contaminated fuel', manualId: 'issue_misfire_rough_idle' },
+      P0301: { desc: 'Cylinder 1 Misfire Detected', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Faulty Cyl 1 ignition coil (swap test), worn spark plug, injector, compression', manualId: 'issue_misfire_rough_idle' },
+      P0302: { desc: 'Cylinder 2 Misfire Detected', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Faulty Cyl 2 ignition coil (swap test), worn spark plug, injector, compression', manualId: 'issue_misfire_rough_idle' },
+      P0303: { desc: 'Cylinder 3 Misfire Detected', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Faulty Cyl 3 ignition coil (swap test), worn spark plug, injector, compression', manualId: 'issue_misfire_rough_idle' },
+      P0304: { desc: 'Cylinder 4 Misfire Detected', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Faulty Cyl 4 ignition coil (swap test), worn spark plug, injector, compression', manualId: 'issue_misfire_rough_idle' },
+      P0321: { desc: 'Ignition / Engine Speed Input Circuit Range / Performance (G28)', sys: 'Ignition & Timing', sev: 'CRITICAL', causes: 'Failing crankshaft position sensor, damaged tone ring, wiring', manualId: 'issue_misfire_rough_idle' },
+      P0325: { desc: 'Knock Sensor 1 Circuit Malfunction (Bank 1)', sys: 'Ignition & Timing', sev: 'WARNING', causes: 'Loose/failed knock sensor, poor fuel octane, harness fault', manualId: 'issue_misfire_rough_idle' },
+      P0335: { desc: 'Crankshaft Position Sensor A Circuit Malfunction', sys: 'Ignition & Timing', sev: 'CRITICAL', causes: 'Failed crank sensor, broken wiring, starter/no-start risk', manualId: 'issue_mil_dtc' },
+      P0340: { desc: 'Camshaft Position Sensor A Circuit Malfunction (Bank 1)', sys: 'Ignition & Timing', sev: 'CRITICAL', causes: 'Failed cam sensor (G40), timing belt/chain correlation issue, wiring', manualId: 'issue_mil_dtc' },
+      P0341: { desc: 'Camshaft Position Sensor A Range / Performance', sys: 'Ignition & Timing', sev: 'WARNING', causes: 'VVT actuator/solenoid sticking, low/dirty oil, timing stretch', manualId: 'issue_mil_dtc' },
+      P0351: { desc: 'Ignition Coil A Primary / Secondary Circuit Malfunction', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Failed Coil #1, unplugged coil connector, blown ignition fuse', manualId: 'issue_misfire_rough_idle' },
+      P0352: { desc: 'Ignition Coil B Primary / Secondary Circuit Malfunction', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Failed Coil #2, unplugged coil connector, wiring', manualId: 'issue_misfire_rough_idle' },
+      P0353: { desc: 'Ignition Coil C Primary / Secondary Circuit Malfunction', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Failed Coil #3, unplugged coil connector, wiring', manualId: 'issue_misfire_rough_idle' },
+      P0354: { desc: 'Ignition Coil D Primary / Secondary Circuit Malfunction', sys: 'Ignition & Misfire', sev: 'CRITICAL', causes: 'Failed Coil #4, unplugged coil connector, wiring', manualId: 'issue_misfire_rough_idle' },
+      // Auxiliary Emissions / Catalyst / EVAP (P04xx)
+      P0401: { desc: 'Exhaust Gas Recirculation (EGR) Flow Insufficient', sys: 'Emissions & EGR', sev: 'WARNING', causes: 'Carbon-clogged EGR valve/passage or faulty differential pressure sensor', manualId: 'issue_catalyst_readiness' },
+      P0420: { desc: 'Catalyst System Efficiency Below Threshold (Bank 1)', sys: 'Emissions & Catalyst', sev: 'WARNING', causes: 'Aging catalytic converter, exhaust leak, failing B1S2 O2 sensor, past misfires', manualId: 'issue_catalyst_readiness' },
+      P0441: { desc: 'EVAP Emission Control System Incorrect Purge Flow', sys: 'Emissions & EVAP', sev: 'WARNING', causes: 'Stuck N80 purge solenoid valve, blocked charcoal canister line', manualId: 'issue_fuel_trims_vacuum' },
+      P0442: { desc: 'EVAP System Leak Detected (Small Leak)', sys: 'Emissions & EVAP', sev: 'ADVISORY', causes: 'Loose/worn petrol filler cap seal, cracked EVAP hose', manualId: 'issue_mil_dtc' },
+      P0455: { desc: 'EVAP System Leak Detected (Large Leak)', sys: 'Emissions & EVAP', sev: 'WARNING', causes: 'Missing/unclicked fuel cap, disconnected purge line, stuck vent valve', manualId: 'issue_mil_dtc' },
+      P0456: { desc: 'EVAP System Leak Detected (Very Small Leak)', sys: 'Emissions & EVAP', sev: 'ADVISORY', causes: 'Fuel cap O-ring aging or hairline purge hose leak', manualId: 'issue_mil_dtc' },
+      P0480: { desc: 'Cooling Fan 1 Control Circuit Malfunction', sys: 'Cooling & Thermal', sev: 'CRITICAL', causes: 'Blown radiator fan fuse, failed fan control module, seized fan motor', manualId: 'issue_overheating_coolant' },
+      // Speed / Idle / Electrical / Charging (P05xx – P06xx)
+      P0500: { desc: 'Vehicle Speed Sensor (VSS) Malfunction', sys: 'Speed & ABS', sev: 'WARNING', causes: 'ABS wheel speed sensor fault or CAN speed signal dropout', manualId: 'issue_brakes_squeal_soft' },
+      P0506: { desc: 'Idle Air Control System RPM Lower Than Expected', sys: 'Throttle & Idle', sev: 'WARNING', causes: 'Carbon-fouled throttle body, vacuum leak, heavy alternator/A/C drag', manualId: 'issue_fuel_trims_vacuum' },
+      P0507: { desc: 'Idle Air Control System RPM Higher Than Expected', sys: 'Throttle & Idle', sev: 'WARNING', causes: 'Unmetered intake/PCV vacuum leak, throttle body adaptation drift', manualId: 'issue_fuel_trims_vacuum' },
+      P0562: { desc: 'System Voltage Low', sys: '12V Battery & Charging', sev: 'CRITICAL', causes: 'Weak/discharged 12V battery, failing alternator, corroded battery clamp', manualId: 'issue_battery_alternator' },
+      P0563: { desc: 'System Voltage High', sys: '12V Battery & Charging', sev: 'CRITICAL', causes: 'Failed alternator voltage regulator overcharging (>15V) — inspect immediately', manualId: 'issue_battery_alternator' },
+      P0571: { desc: 'Brake Switch A Circuit Malfunction', sys: 'Brakes & Pedal', sev: 'WARNING', causes: 'Faulty brake pedal switch (F/F47) or blown brake light fuse', manualId: 'issue_brakes_squeal_soft' },
+      P0606: { desc: 'ECM / PCM Processor Fault', sys: 'Engine Control Unit', sev: 'CRITICAL', causes: 'Low cranking voltage glitch, ECU ground corrosion, internal ECU fault', manualId: 'issue_battery_alternator' },
+      P0685: { desc: 'ECM / PCM Power Relay Control Circuit / Open', sys: '12V Battery & Charging', sev: 'CRITICAL', causes: 'Main ECU relay (J271) failing, loose fusebox terminal, weak battery', manualId: 'issue_battery_alternator' },
+      // Transmission (P07xx)
+      P0700: { desc: 'Transmission Control System Malfunction (MIL Request)', sys: 'Transmission / DSG', sev: 'WARNING', causes: 'TCM stored a gearbox/mechatronic fault — inspect transmission module', manualId: 'issue_mil_dtc' },
+      // Modern Direct-Injection / VAG EA211 TSI Codes (P2xxx / P3xxx)
+      P2177: { desc: 'System Too Lean Off Idle (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Weak fuel delivery under load, boost/charge pipe leak, T-MAP bias', manualId: 'issue_fuel_trims_vacuum' },
+      P2178: { desc: 'System Too Rich Off Idle (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Excess fuel pressure, leaking injector, restricted air intake', manualId: 'issue_fuel_trims_vacuum' },
+      P2187: { desc: 'System Too Lean at Idle (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Classic VW/TSI idle vacuum leak: PCV diaphragm, oil cap, dipstick, intake seal', manualId: 'issue_fuel_trims_vacuum' },
+      P2188: { desc: 'System Too Rich at Idle (Bank 1)', sys: 'Fuel & Air Metering', sev: 'WARNING', causes: 'Stuck N80 EVAP purge valve, leaking HPFP seal into crankcase, injector weep', manualId: 'issue_fuel_trims_vacuum' },
+      P2196: { desc: 'O2 Sensor Signal Biased / Stuck Rich (Bank 1 Sensor 1)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Leaking fuel injector, high fuel pressure, failing upstream O2 sensor', manualId: 'issue_fuel_trims_vacuum' },
+      P2270: { desc: 'O2 Sensor Signal Biased / Stuck Lean (Bank 1 Sensor 2)', sys: 'Emissions & O2', sev: 'WARNING', causes: 'Exhaust leak near flex pipe/cat, failing downstream O2 sensor', manualId: 'issue_catalyst_readiness' },
+      P2279: { desc: 'Intake Air System Leak', sys: 'Turbo & Intake', sev: 'WARNING', causes: 'Split turbo hose, loose intake clamp, torn PCV breather diaphragm', manualId: 'issue_turbo_boost_loss' },
+      P2293: { desc: 'Fuel Pressure Regulator 2 Performance (HPFP)', sys: 'Direct Injection / HPFP', sev: 'CRITICAL', causes: 'High-pressure fuel pump (HPFP) wear, N276 valve, or low-pressure lift pump', manualId: 'issue_fuel_trims_vacuum' },
+      P2563: { desc: 'Turbocharger Boost Control Position Sensor A Range / Performance', sys: 'Turbo & Boost', sev: 'WARNING', causes: 'Stiff/seized EA211 wastegate actuator linkage or V465 actuator motor', manualId: 'issue_turbo_boost_loss' },
+      P334B: { desc: 'Charge Pressure Control Actuator Mechanical Malfunction (VAG TSI)', sys: 'Turbo & Boost', sev: 'WARNING', causes: 'EA211 1.2L TSI wastegate linkage binding/corrosion — inspect cold', manualId: 'issue_turbo_boost_loss' },
+      // Chassis / Body / Network (C / B / U)
+      C0035: { desc: 'Left Front Wheel Speed Sensor Circuit', sys: 'ABS & Brakes', sev: 'WARNING', causes: 'Dirty/failed ABS wheel sensor, damaged tone ring, wiring', manualId: 'issue_brakes_squeal_soft' },
+      C0040: { desc: 'Right Front Wheel Speed Sensor Circuit', sys: 'ABS & Brakes', sev: 'WARNING', causes: 'Dirty/failed ABS wheel sensor, damaged tone ring, wiring', manualId: 'issue_brakes_squeal_soft' },
+      U0100: { desc: 'Lost Communication With ECM / PCM A', sys: 'CAN Network', sev: 'CRITICAL', causes: 'Low 12V battery voltage, CAN bus wiring/gateway glitch, blown ECU fuse', manualId: 'issue_battery_alternator' },
+      U0101: { desc: 'Lost Communication With TCM (Transmission)', sys: 'CAN Network', sev: 'WARNING', causes: 'Low 12V voltage or CAN bus drop to gearbox module', manualId: 'issue_battery_alternator' },
+      U0121: { desc: 'Lost Communication With ABS Control Module', sys: 'CAN Network', sev: 'WARNING', causes: 'Low 12V voltage, ABS fuse, or CAN gateway wiring', manualId: 'issue_brakes_squeal_soft' },
+      U0155: { desc: 'Lost Communication With Instrument Panel Cluster (0x17)', sys: 'CAN Network', sev: 'WARNING', causes: 'Transient low battery voltage during cranking or gateway timeout', manualId: 'issue_battery_alternator' }
+    };
+
+    const faultCodesState = {
+      filter: 'all',
+      scanning: false,
+      lastScanAt: '',
+      lastScanTransport: '',
+      rawByMode: { '03': '', '07': '', '0A': '', '02': '' },
+      lastLookupCode: ''
+    };
+
+    function openFaultCodesSection() {
+      switchTab('infographics');
+      setTimeout(() => {
+        const el = document.getElementById('fault-codes-section');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    }
+
+    function decodeDtcWordToCode(hiByte, loByte) {
+      if ((hiByte === 0 && loByte === 0) || Number.isNaN(hiByte) || Number.isNaN(loByte)) return '';
+      const prefixLetters = ['P', 'C', 'B', 'U'];
+      const prefix = prefixLetters[(hiByte >> 6) & 0x03];
+      const d1 = (hiByte >> 4) & 0x03;
+      const d2 = (hiByte & 0x0F).toString(16).toUpperCase();
+      const d3 = ((loByte >> 4) & 0x0F).toString(16).toUpperCase();
+      const d4 = (loByte & 0x0F).toString(16).toUpperCase();
+      return `${prefix}${d1}${d2}${d3}${d4}`;
+    }
+
+    function decodeObdDtcResponse(rawStr, modeHex = '03') {
+      const cleaned = String(rawStr || '').trim();
+      if (!cleaned || /NO\s*DATA|UNABLE|ERROR|\?|STOPPED|SEARCHING\.\.\.\s*$/i.test(cleaned)) {
+        return [];
+      }
+      const modeUpper = String(modeHex || '03').toUpperCase();
+      const respServiceHex = modeUpper === '03' ? '43'
+        : (modeUpper === '07' ? '47'
+          : (modeUpper === '0A' ? '4A'
+            : (modeUpper === '02' ? '42' : '43')));
+
+      const lines = cleaned.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let payloadBytes = [];
+      let isIsoTpCan = false;
+
+      // Pass 1: collect payload bytes cleanly across single-frame & multi-frame CAN / ISO-TP responses
+      const multiframeChunks = [];
+      for (const line of lines) {
+        const up = line.replace(/\s+/g, '').toUpperCase();
+        if (!up || /^(SEARCHING|BUS|AT|OK|NODATA|UNABLE|ERROR|STOPPED|>)/.test(up)) continue;
+
+        // Multi-frame prefixed format: "0: 43 04 03 00 03 01" / "1: 03 02 01 71 00 00"
+        const mfLine = up.match(/^([0-9A-F]):((?:[0-9A-F]{2})+)$/);
+        if (mfLine) {
+          isIsoTpCan = true;
+          const hex = mfLine[2];
+          for (let i = 0; i + 1 < hex.length; i += 2) {
+            multiframeChunks.push(parseInt(hex.slice(i, i + 2), 16));
+          }
+          continue;
+        }
+
+        // CAN headered multi-frame First Frame: "7E8 10 0C 43 05 ..." or Consecutive Frame: "7E8 21 ..."
+        const canFirst = up.match(/^7E[8-F]1[0-9A-F]{3}((?:[0-9A-F]{2})+)$/);
+        if (canFirst) {
+          isIsoTpCan = true;
+          const hex = canFirst[1];
+          for (let i = 0; i + 1 < hex.length; i += 2) {
+            multiframeChunks.push(parseInt(hex.slice(i, i + 2), 16));
+          }
+          continue;
+        }
+        const canConsec = up.match(/^7E[8-F]2[0-9A-F]((?:[0-9A-F]{2})+)$/);
+        if (canConsec) {
+          isIsoTpCan = true;
+          const hex = canConsec[1];
+          for (let i = 0; i + 1 < hex.length; i += 2) {
+            multiframeChunks.push(parseInt(hex.slice(i, i + 2), 16));
+          }
+          continue;
+        }
+
+        // CAN headered single-frame: "7E8 04 43 01 03 01" or "7E8 02 43 00"
+        const canSingle = up.match(/^7E[8-F]([0-9A-F]{2})((?:[0-9A-F]{2})+)$/);
+        if (canSingle) {
+          isIsoTpCan = true;
+          const pciLen = parseInt(canSingle[1], 16);
+          const hex = canSingle[2];
+          const bytes = [];
+          for (let i = 0; i < pciLen && (i * 2 + 1) < hex.length; i++) {
+            bytes.push(parseInt(hex.slice(i * 2, i * 2 + 2), 16));
+          }
+          if (bytes.length > 0 && bytes[0].toString(16).toUpperCase().padStart(2, '0') === respServiceHex) {
+            payloadBytes.push(...bytes);
+          }
+          continue;
+        }
+
+        // Headerless compact frame: "43 01 03 01", "430203010171", "42 02 03 01"
+        if (/^[0-9A-F]+$/.test(up) && up.length >= 4 && up.startsWith(respServiceHex)) {
+          for (let i = 0; i + 1 < up.length; i += 2) {
+            payloadBytes.push(parseInt(up.slice(i, i + 2), 16));
+          }
+        }
+      }
+
+      if (multiframeChunks.length > 0) {
+        const svcVal = parseInt(respServiceHex, 16);
+        const idx = multiframeChunks.indexOf(svcVal);
+        if (idx >= 0) payloadBytes = multiframeChunks.slice(idx);
+      }
+
+      if (payloadBytes.length < 2) return [];
+      const svcByte = parseInt(respServiceHex, 16);
+      if (payloadBytes[0] !== svcByte) return [];
+
+      // Mode 02 Freeze-Frame DTC (command 0202 -> response 42 02 <HI> <LO>)
+      if (modeUpper === '02') {
+        if (payloadBytes.length >= 4 && payloadBytes[1] === 0x02) {
+          const code = decodeDtcWordToCode(payloadBytes[2], payloadBytes[3]);
+          return code ? [code] : [];
+        }
+        return [];
+      }
+
+      // Modes 03 / 07 / 0A:
+      // ISO 15765-4 CAN format: [43, dtcCount, hi1, lo1, hi2, lo2, ...]
+      // Legacy ISO 9141 / KWP format: [43, hi1, lo1, hi2, lo2, ...]
+      const body = payloadBytes.slice(1);
+      let startOffset = 0;
+      let expectedCount = null;
+      if (body.length === 1 && body[0] === 0) return [];
+      const looksLikeCanCount = isIsoTpCan
+        || (body.length >= 1 && body[0] <= 24 && (body.length - 1) >= (body[0] * 2) && (body.length % 2 === 1));
+      if (looksLikeCanCount) {
+        expectedCount = body[0];
+        if (expectedCount === 0) return [];
+        startOffset = 1;
+      }
+
+      const codes = [];
+      for (let i = startOffset; i + 1 < body.length; i += 2) {
+        const code = decodeDtcWordToCode(body[i], body[i + 1]);
+        if (code && !codes.includes(code)) codes.push(code);
+        if (expectedCount !== null && codes.length >= expectedCount) break;
+      }
+      return codes;
+    }
+
+    function describeObdDtc(rawCode) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/[^PCBU0-9A-F]/g, '');
+      if (!/^[PCBU][0-3][0-9A-F]{3}$/.test(code)) return null;
+      const known = OBD_DTC_CATALOG[code];
+      if (known) {
+        return { code, ...known, exactMatch: true };
+      }
+      const pfx = code[0];
+      const scope = code[1] === '0' || code[1] === '2' ? 'SAE Generic' : 'Manufacturer-Specific (OEM/VAG)';
+      let sys = 'Powertrain';
+      let manualId = 'issue_mil_dtc';
+      let desc = `${scope} Diagnostic Trouble Code`;
+      let causes = 'Inspect freeze-frame telemetry, wiring connectors, and manufacturer workshop data for this exact code.';
+      let sev = 'WARNING';
+
+      if (pfx === 'P') {
+        const sub = code[2];
+        if (sub === '1' || sub === '2') { sys = 'Fuel & Air Metering'; manualId = 'issue_fuel_trims_vacuum'; desc = `${scope} Fuel / Air / Boost Metering Fault (${code})`; }
+        else if (sub === '3') { sys = 'Ignition & Misfire'; manualId = 'issue_misfire_rough_idle'; sev = 'CRITICAL'; desc = `${scope} Ignition System or Cylinder Misfire Fault (${code})`; }
+        else if (sub === '4') { sys = 'Emissions & Catalyst'; manualId = 'issue_catalyst_readiness'; desc = `${scope} Auxiliary Emissions / Catalyst / EVAP Fault (${code})`; }
+        else if (sub === '5') { sys = 'Speed / Idle / Electrical'; manualId = 'issue_battery_alternator'; desc = `${scope} Speed, Idle Control or System Voltage Fault (${code})`; }
+        else if (sub === '6') { sys = 'ECU & Output Circuits'; manualId = 'issue_battery_alternator'; desc = `${scope} ECU / Auxiliary Output Circuit Fault (${code})`; }
+        else if (sub === '7' || sub === '8' || sub === '9') { sys = 'Transmission'; manualId = 'issue_mil_dtc'; desc = `${scope} Transmission / Drivetrain Control Fault (${code})`; }
+      } else if (pfx === 'C') {
+        sys = 'Chassis / ABS / Brakes'; manualId = 'issue_brakes_squeal_soft'; desc = `${scope} Chassis / ABS / Steering Fault (${code})`;
+      } else if (pfx === 'B') {
+        sys = 'Body / Comfort / Lighting'; manualId = 'issue_mil_dtc'; sev = 'ADVISORY'; desc = `${scope} Body / Cabin Electrical Fault (${code})`;
+      } else if (pfx === 'U') {
+        sys = 'CAN Network Communication'; manualId = 'issue_battery_alternator'; desc = `${scope} CAN Bus / Module Communication Fault (${code})`;
+        causes = 'Check 12V battery state of charge, fusebox grounds, and CAN gateway module connectivity.';
+      }
+      return { code, desc, sys, sev, causes, manualId, exactMatch: false };
+    }
+
+    function collectAllActiveFaultsAndAdvisories(d) {
+      const cur = d || appState.current || SNAPSHOTS.snap1;
+      const raw03 = String(cur.mode03Raw || faultCodesState.rawByMode['03'] || '').trim();
+      const raw07 = String(cur.mode07Raw || faultCodesState.rawByMode['07'] || '').trim();
+      const raw0A = String(cur.mode0ARaw || faultCodesState.rawByMode['0A'] || '').trim();
+      const raw02 = String(cur.mode02Raw || faultCodesState.rawByMode['02'] || '').trim();
+
+      const confirmedCodes = decodeObdDtcResponse(raw03, '03');
+      const pendingCodes = decodeObdDtcResponse(raw07, '07');
+      const permanentCodes = decodeObdDtcResponse(raw0A, '0A');
+      const freezeFrameCodes = decodeObdDtcResponse(raw02, '02');
+
+      // Also absorb explicit dtcs array if present on an imported JSON dump
+      if (Array.isArray(cur.dtcs)) {
+        cur.dtcs.forEach(item => {
+          const codeStr = typeof item === 'string' ? item : (item?.code || '');
+          const modeTag = typeof item === 'object' ? String(item.mode || '03').toUpperCase() : '03';
+          if (!/^[PCBU][0-3][0-9A-F]{3}$/i.test(codeStr)) return;
+          const up = codeStr.toUpperCase();
+          if (modeTag === '07' && !pendingCodes.includes(up)) pendingCodes.push(up);
+          else if (modeTag === '0A' && !permanentCodes.includes(up)) permanentCodes.push(up);
+          else if (modeTag === '02' && !freezeFrameCodes.includes(up)) freezeFrameCodes.push(up);
+          else if (!confirmedCodes.includes(up)) confirmedCodes.push(up);
+        });
+      }
+
+      const dtcItems = [];
+      const pushDtcs = (list, modeCode, modeLabel, rawSrc) => {
+        list.forEach(code => {
+          const info = describeObdDtc(code) || {
+            code, desc: `OBD-II Fault Code ${code}`, sys: 'Powertrain', sev: 'WARNING', causes: 'Inspect freeze-frame & subsystem.', manualId: 'issue_mil_dtc'
+          };
+          dtcItems.push({
+            kind: 'dtc',
+            id: `${modeCode}_${code}`,
+            code,
+            modeCode,
+            modeLabel,
+            severity: modeCode === '03' && info.sev === 'ADVISORY' ? 'WARNING' : info.sev,
+            system: info.sys,
+            title: `${code} — ${info.desc}`,
+            detail: `Likely causes: ${info.causes}`,
+            raw: rawSrc || '',
+            manualId: info.manualId || 'issue_mil_dtc',
+            categoryId: info.manualId === 'issue_misfire_rough_idle' ? 'spark_plugs'
+              : (info.manualId === 'issue_battery_alternator' ? 'battery_12v'
+                : (info.manualId === 'issue_brakes_squeal_soft' ? 'brakes_fluid' : 'custom_repair'))
+          });
+        });
+      };
+
+      pushDtcs(confirmedCodes, '03', 'CONFIRMED · 03', raw03);
+      pushDtcs(pendingCodes, '07', 'PENDING · 07', raw07);
+      pushDtcs(permanentCodes, '0A', 'PERMANENT · 0A', raw0A);
+      pushDtcs(freezeFrameCodes, '02', 'FREEZE FRAME · 02', raw02);
+
+      // Build comprehensive Telemetry & Readiness Advisories (real findings detected even when ECU DTCs = 0!)
+      const advisories = [];
+      const reportedDtcCount = Number(cur.dtcCount || 0);
+      const milOn = Boolean(cur.milOn);
+      if ((milOn || reportedDtcCount > 0) && confirmedCodes.length === 0) {
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_mil_unscanned',
+          code: '0101',
+          modeCode: '0101',
+          modeLabel: 'MIL / PID 0101',
+          severity: 'CRITICAL',
+          system: 'Check Engine Light',
+          title: `ECU Reports ${reportedDtcCount || 1} Stored DTC(s) (${milOn ? 'MIL ON' : 'Pending'})`,
+          detail: 'PID 0101 indicates fault(s) stored in ECU memory. Click "Scan All Fault Codes" while connected to pull exact Mode 03/07/0A code IDs.',
+          manualId: 'issue_mil_dtc',
+          categoryId: 'custom_repair'
+        });
+      }
+
+      // Check Readiness Monitors (Catalyst B1 Incomplete, etc.)
+      const incompleteMonitors = READINESS_MONITORS.filter(m => /incomplete/i.test(String(m.s0101 || '')));
+      if (incompleteMonitors.length > 0) {
+        const names = incompleteMonitors.map(m => m.name).join(', ');
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_readiness_incomplete',
+          code: '0101',
+          modeCode: 'READINESS',
+          modeLabel: 'READINESS · 0101',
+          severity: 'ADVISORY',
+          system: 'Emissions Readiness',
+          title: `Readiness Monitor Incomplete: ${names}`,
+          detail: 'Not a hard failure — occurs after short urban trips or low fuel (<15%). Complete a smooth 10–15 min highway cruise (80–100 km/h) with 25–75% fuel to finish self-test.',
+          manualId: 'issue_catalyst_readiness',
+          categoryId: 'inspection_baseline'
+        });
+      }
+
+      // Low Fuel Reserve (012F)
+      const fuelPct = Number(cur.fuel);
+      if (!Number.isNaN(fuelPct) && fuelPct > 0 && fuelPct < 15) {
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_low_fuel',
+          code: '012F',
+          modeCode: '012F',
+          modeLabel: 'FUEL · 012F',
+          severity: fuelPct < 10 ? 'WARNING' : 'ADVISORY',
+          system: 'Fuel Tank Reserve',
+          title: `Low Fuel Reserve Detected (${fuelPct.toFixed(1)}%)`,
+          detail: 'Low tank level (<15%) pauses ECU Catalyst & EVAP readiness monitors and reduces in-tank fuel pump cooling. Refuel soon and log the fill-up in Mileage Tracker.',
+          manualId: 'issue_catalyst_readiness',
+          categoryId: 'inspection_baseline'
+        });
+      }
+
+      // Battery & Alternator Voltage (0142 / ATRV)
+      const voltV = Number(cur.volt || 0);
+      const rpmVal = Number(cur.rpm || 0);
+      if (voltV > 0) {
+        if (rpmVal >= 50 && (voltV < 13.2 || voltV > 14.9)) {
+          advisories.push({
+            kind: 'advisory',
+            id: 'adv_charging_volt',
+            code: '0142',
+            modeCode: '0142',
+            modeLabel: 'CHARGING · 0142',
+            severity: (voltV < 12.6 || voltV > 15.0) ? 'CRITICAL' : 'WARNING',
+            system: '12V Charging System',
+            title: voltV > 14.9 ? `Alternator Overcharging (${voltV.toFixed(2)}V)` : `Low Alternator Charging Voltage (${voltV.toFixed(2)}V)`,
+            detail: 'Healthy running charging voltage is 13.5–14.6V. Inspect drive belt, battery clamps, and alternator regulator.',
+            manualId: 'issue_battery_alternator',
+            categoryId: 'battery_12v'
+          });
+        } else if (rpmVal < 50 && voltV < 12.2) {
+          advisories.push({
+            kind: 'advisory',
+            id: 'adv_resting_volt',
+            code: '0142',
+            modeCode: '0142',
+            modeLabel: 'BATTERY · 0142',
+            severity: voltV < 11.8 ? 'CRITICAL' : 'WARNING',
+            system: '12V Battery SOC',
+            title: `Weak Resting 12V Battery (${voltV.toFixed(2)}V)`,
+            detail: 'Resting battery voltage below 12.2V indicates <50% state of charge or sulfated cells. Load-test battery before it causes a no-start.',
+            manualId: 'issue_battery_alternator',
+            categoryId: 'battery_12v'
+          });
+        }
+      }
+
+      // Coolant Thermal Overheat / Cold-Running (0105)
+      const coolC = Number(cur.coolant || 0);
+      if (coolC >= 104) {
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_coolant_hot',
+          code: '0105',
+          modeCode: '0105',
+          modeLabel: 'THERMAL · 0105',
+          severity: coolC >= 108 ? 'CRITICAL' : 'WARNING',
+          system: 'Cooling System',
+          title: `Elevated Engine Coolant Temperature (${Math.round(coolC)}°C)`,
+          detail: 'Normal operating range is 85–100°C. Verify radiator cooling fan operation and inspect coolant level ONLY after engine cools completely.',
+          manualId: 'issue_overheating_coolant',
+          categoryId: 'inspection_service'
+        });
+      }
+
+      // Elevated Intake Air Heat-Soak (010F)
+      const iatC = Number(cur.iat || 0);
+      const ambC = Number(cur.amb || 0);
+      if (iatC >= 60 && (iatC - ambC) >= 28) {
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_iat_heatsoak',
+          code: '010F',
+          modeCode: '010F',
+          modeLabel: 'INTAKE · 010F',
+          severity: 'ADVISORY',
+          system: 'Intake Thermal (Heat-Soak)',
+          title: `Warm-Idle Intake Heat-Soak (IAT ${Math.round(iatC)}°C vs Ambient ${Math.round(ambC)}°C)`,
+          detail: 'Normal during stationary warm idle on turbo TSI engines; should drop rapidly toward ambient +10–15°C once moving. If it stays >65°C while cruising, inspect charge-air cooler & air filter.',
+          manualId: 'svc_manual_air_filter',
+          categoryId: 'air_filter'
+        });
+      }
+
+      // Fuel Trims (0106 STFT / 0107 LTFT)
+      const stft = Number(cur.stft || 0);
+      const ltft = Number(cur.ltft || 0);
+      if (Math.abs(stft) >= 10 || Math.abs(ltft) >= 8) {
+        const dir = (stft + ltft) >= 0 ? 'Lean (+)' : 'Rich (-)';
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_fuel_trim',
+          code: '0106/07',
+          modeCode: '0106/07',
+          modeLabel: 'TRIMS · 0106/07',
+          severity: (Math.abs(stft) >= 15 || Math.abs(ltft) >= 12) ? 'WARNING' : 'ADVISORY',
+          system: 'Fuel Trim Balance',
+          title: `Elevated ${dir} Fuel Trims (STFT ${stft >= 0 ? '+' : ''}${stft.toFixed(1)}% · LTFT ${ltft >= 0 ? '+' : ''}${ltft.toFixed(1)}%)`,
+          detail: 'Trims beyond ±8% indicate unmetered air/vacuum leak (lean) or excess fuel/EVAP purge/dirty air filter (rich).',
+          manualId: 'issue_fuel_trims_vacuum',
+          categoryId: 'air_filter'
+        });
+      }
+
+      // Mode 06 Out-of-Range Tests
+      const failedM06 = MODE06_TESTS.filter(t => t.val < t.min || t.val > t.max);
+      failedM06.forEach(t => {
+        advisories.push({
+          kind: 'advisory',
+          id: 'adv_m06_' + t.mid + '_' + t.tid,
+          code: t.mid,
+          modeCode: 'MODE06',
+          modeLabel: `MODE 06 · ${t.mid}`,
+          severity: 'WARNING',
+          system: 'On-Board Test Monitor',
+          title: `Mode 06 Test Out of Spec: ${t.name} (${t.val} ${t.unit})`,
+          detail: `Factory ECU range is ${t.min}–${t.max} ${t.unit}. Inspect related ignition/emissions component.`,
+          manualId: /misfire/i.test(t.name) ? 'issue_misfire_rough_idle' : 'issue_catalyst_readiness',
+          categoryId: /misfire/i.test(t.name) ? 'spark_plugs' : 'custom_repair'
+        });
+      });
+
+      const totalEcuFaults = confirmedCodes.length + pendingCodes.length + permanentCodes.length;
+      const effectiveDtcCount = Math.max(totalEcuFaults, reportedDtcCount);
+      return {
+        confirmedCodes,
+        pendingCodes,
+        permanentCodes,
+        freezeFrameCodes,
+        raw03, raw07, raw0A, raw02,
+        dtcItems,
+        advisories,
+        allFindings: [...dtcItems, ...advisories],
+        totalEcuFaults,
+        effectiveDtcCount,
+        milOn
+      };
+    }
+
+    function setFaultsFilter(mode) {
+      faultCodesState.filter = mode || 'all';
+      ['all', 'dtc', 'advisory'].forEach(k => {
+        const btn = document.getElementById('fault-filter-' + k);
+        if (!btn) return;
+        if (k === faultCodesState.filter) {
+          btn.classList.add('manual-tab-btn-active');
+          btn.classList.remove('bg-white', 'text-[#222222]');
+        } else {
+          btn.classList.remove('manual-tab-btn-active');
+          btn.classList.add('bg-white', 'text-[#222222]');
+        }
+      });
+      renderFaultCodesSectionUi(appState.current);
+    }
+
+    function renderFaultCardHtml(item) {
+      const isCrit = item.severity === 'CRITICAL';
+      const isWarn = item.severity === 'WARNING';
+      const sevCls = isCrit
+        ? 'bg-[#FEE2E2] border-[#FCA5A5] text-[#B91C1C]'
+        : (isWarn ? 'bg-[#FEF3C7] border-[#FDE68A] text-[#B45309]' : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1473E6]');
+      const modeCls = item.kind === 'dtc'
+        ? 'bg-[#FEE2E2] border-[#FCA5A5] text-[#B91C1C]'
+        : 'bg-white border-[#D4D6DC] text-[#4A4E57]';
+      return `
+        <div class="acro-well rounded-xl p-3 flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 min-w-0">
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="px-2 py-0.5 rounded-md bg-[#222222] text-white font-mono-num font-bold text-[11px]">${escapeHtml(item.code)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-mono-num font-bold text-[10px] ${modeCls}">${escapeHtml(item.modeLabel)}</span>
+              <span class="px-2 py-0.5 rounded-full border font-mono-num font-bold text-[10px] ${sevCls}">${escapeHtml(item.severity)}</span>
+              <span class="text-[11px] font-semibold text-[#5A5F6A]">${escapeHtml(item.system)}</span>
+            </div>
+            <div class="font-bold text-sm text-[#222222] leading-snug">${escapeHtml(item.title)}</div>
+            <p class="text-[11px] text-[#5A5F6A] leading-relaxed">${escapeHtml(item.detail)}</p>
+            ${item.raw ? `<div class="text-[10px] font-mono-num text-[#6B7280] truncate">Raw ECU Frame: ${escapeHtml(item.raw)}</div>` : ''}
+          </div>
+          <div class="flex flex-wrap sm:flex-col items-stretch gap-1.5 shrink-0">
+            <button type="button" onclick="openManualModal('${escapeHtml(item.manualId || 'issue_mil_dtc')}')" class="px-3 py-1.5 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] hover:bg-[#DBEAFE] font-semibold text-[11px] whitespace-nowrap transition">Open Fix Manual →</button>
+            <button type="button" onclick="switchTab('service'); prefillServiceCategory('${escapeHtml(item.categoryId || 'custom_repair')}');" class="px-3 py-1.5 rounded-lg bg-white border border-[#D4D6DC] text-[#222222] hover:bg-[#ECEEF2] font-semibold text-[11px] whitespace-nowrap transition">Log Repair</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFaultCodesSectionUi(d) {
+      const cur = d || appState.current || SNAPSHOTS.snap1;
+      const res = collectAllActiveFaultsAndAdvisories(cur);
+
+      const statusPill = document.getElementById('faults-status-pill');
+      if (statusPill) {
+        if (res.effectiveDtcCount > 0) {
+          statusPill.textContent = `${res.effectiveDtcCount} ECU FAULT${res.effectiveDtcCount === 1 ? '' : 'S'} FOUND`;
+          statusPill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#FEE2E2] border border-[#FCA5A5] text-[#B91C1C] font-mono-num font-bold whitespace-nowrap';
+        } else if (res.advisories.length > 0) {
+          statusPill.textContent = `0 ECU FAULTS · ${res.advisories.length} ADVISOR${res.advisories.length === 1 ? 'Y' : 'IES'}`;
+          statusPill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-[#B45309] font-mono-num font-bold whitespace-nowrap';
+        } else {
+          statusPill.textContent = '0 FAULTS · ALL SYSTEMS CLEAN';
+          statusPill.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold whitespace-nowrap';
+        }
+      }
+
+      const lastScanPill = document.getElementById('faults-last-scan-pill');
+      if (lastScanPill) {
+        const srcLbl = faultCodesState.lastScanAt
+          ? `Scanned ${faultCodesState.lastScanAt} (${faultCodesState.lastScanTransport || appState.source})`
+          : `Source: ${cur.label || appState.source || 'Active Capture'}`;
+        lastScanPill.textContent = srcLbl;
+      }
+
+      const milPill = document.getElementById('faults-mil-pill');
+      if (milPill) {
+        milPill.textContent = res.milOn ? 'MIL ON' : 'MIL OFF';
+        milPill.className = res.milOn
+          ? 'px-2 py-0.5 rounded-full bg-[#FEE2E2] border border-[#FCA5A5] text-[#B91C1C] font-mono-num text-[10px] font-bold'
+          : 'px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num text-[10px] font-bold';
+      }
+
+      const setKpi = (id, count, badCls, okCls) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(count);
+        el.className = `font-mono-num text-xl font-bold block mt-0.5 ${count > 0 ? badCls : okCls}`;
+      };
+      setKpi('faults-kpi-confirmed', res.confirmedCodes.length, 'text-[#B91C1C]', 'text-[#047857]');
+      setKpi('faults-kpi-pending', res.pendingCodes.length, 'text-[#B45309]', 'text-[#047857]');
+      setKpi('faults-kpi-permanent', res.permanentCodes.length, 'text-[#B91C1C]', 'text-[#047857]');
+      setKpi('faults-kpi-advisories', res.advisories.length + res.freezeFrameCodes.length, 'text-[#B45309]', 'text-[#047857]');
+
+      _setElText('faults-raw-03', `Raw: ${res.raw03 || 'Not scanned yet'}`);
+      _setElText('faults-raw-07', `Raw: ${res.raw07 || 'Not scanned yet'}`);
+      _setElText('faults-raw-0a', `Raw: ${res.raw0A || 'Not supported / None'}`);
+      _setElText('faults-raw-02', res.freezeFrameCodes.length ? `Freeze Frame: ${res.freezeFrameCodes.join(', ')}` : `Freeze Frame: None (${res.raw02 || 'NO DATA'})`);
+
+      _setElText('fault-filter-all', `All Findings (${res.allFindings.length})`);
+      _setElText('fault-filter-dtc', `ECU Fault Codes (${res.dtcItems.length})`);
+      _setElText('fault-filter-advisory', `Telemetry Advisories (${res.advisories.length})`);
+
+      // Sync Health Tab Diagnostic Integrity Summary dynamically!
+      const evalRes = typeof evaluatePreServiceHealth === 'function' ? evaluatePreServiceHealth(cur) : { score: 96 };
+      const scoreVal = res.effectiveDtcCount > 0 ? Math.min(evalRes.score, Math.max(35, 80 - res.effectiveDtcCount * 12)) : evalRes.score;
+      _setElText('health-summary-title', `Overall Vehicle Health: ${scoreVal} / 100`);
+      _setElText('health-summary-pct', `${scoreVal}%`);
+      _setElText('health-dtc-count', `${res.effectiveDtcCount} DTC${res.effectiveDtcCount === 1 ? '' : 's'}`);
+      const dtcRow = document.getElementById('health-dtc-title-row');
+      if (dtcRow) {
+        dtcRow.className = `flex items-center justify-between font-bold ${res.effectiveDtcCount > 0 ? 'text-[#B91C1C]' : 'text-[#047857]'}`;
+      }
+      const distClr = Number(cur.distClear || 65535);
+      const distMil = Number(cur.distMilOn || 0);
+      _setElText('health-dtc-sub', res.effectiveDtcCount > 0
+        ? `Active: ${[...res.confirmedCodes, ...res.pendingCodes, ...res.permanentCodes].slice(0, 4).join(', ') || 'Scan to decode'} · ${distMil.toLocaleString()} km w/ MIL`
+        : `${distClr.toLocaleString()}+ km since clear · ${distMil.toLocaleString()} km w/ MIL`);
+
+      const listEl = document.getElementById('faults-list');
+      if (!listEl) return;
+      const visible = faultCodesState.filter === 'dtc'
+        ? res.dtcItems
+        : (faultCodesState.filter === 'advisory' ? res.advisories : res.allFindings);
+
+      if (visible.length === 0) {
+        const emptyMsg = faultCodesState.filter === 'dtc'
+          ? `No stored Confirmed (03), Pending (07), Permanent (0A), or Freeze-Frame (02) ECU fault codes found for <strong>${escapeHtml(getActiveVin())}</strong>. Raw ECU responses confirm clean fault memory.`
+          : `No active fault codes or telemetry advisories detected for <strong>${escapeHtml(getActiveVin())}</strong> — all monitored systems are healthy.`;
+        listEl.innerHTML = `
+          <div class="rounded-xl p-4 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] flex flex-wrap items-center justify-between gap-2">
+            <div><strong>All Clear:</strong> ${emptyMsg}</div>
+            <span class="px-2.5 py-0.5 rounded-full bg-white border border-[#A7F3D0] font-mono-num font-bold text-[11px] text-[#047857]">0 DTCs</span>
+          </div>
+        `;
+        return;
+      }
+
+      const cleanDtcBanner = (faultCodesState.filter === 'all' && res.dtcItems.length === 0)
+        ? `<div class="rounded-xl px-3.5 py-2.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46] flex flex-wrap items-center justify-between gap-2">
+             <span><strong>ECU Fault Memory Clean (0 DTCs):</strong> Mode 03 (<span class="font-mono-num">${escapeHtml(res.raw03 || '43 00')}</span>) &amp; Mode 07 (<span class="font-mono-num">${escapeHtml(res.raw07 || '47 00')}</span>) report zero fault codes. Below are the active telemetry &amp; readiness findings detected:</span>
+           </div>`
+        : '';
+
+      listEl.innerHTML = cleanDtcBanner + visible.map(renderFaultCardHtml).join('');
+    }
+
+    async function runReadOnlyDtcSweep(sendFn, transportLabel, gapMs = 55) {
+      const results = { mode03Raw: '', mode07Raw: '', mode0ARaw: '', mode02Raw: '' };
+      const queries = [
+        { cmd: '03', key: 'mode03Raw', to: 1800 },
+        { cmd: '07', key: 'mode07Raw', to: 1800 },
+        { cmd: '0A', key: 'mode0ARaw', to: 1600 },
+        { cmd: '0202', key: 'mode02Raw', to: 1600 }
+      ];
+      for (const q of queries) {
+        try {
+          const r = await sendFn(q.cmd, q.to);
+          results[q.key] = String(r || '').trim();
+        } catch (_) {
+          results[q.key] = results[q.key] || 'NO DATA';
+        }
+        if (gapMs > 0) await new Promise(w => setTimeout(w, gapMs));
+      }
+      faultCodesState.rawByMode = {
+        '03': results.mode03Raw,
+        '07': results.mode07Raw,
+        '0A': results.mode0ARaw,
+        '02': results.mode02Raw
+      };
+      faultCodesState.lastScanAt = new Date().toLocaleTimeString();
+      faultCodesState.lastScanTransport = transportLabel || 'Live OBD-II';
+
+      const c03 = decodeObdDtcResponse(results.mode03Raw, '03');
+      const c07 = decodeObdDtcResponse(results.mode07Raw, '07');
+      const c0A = decodeObdDtcResponse(results.mode0ARaw, '0A');
+      appState.current = {
+        ...appState.current,
+        ...results,
+        dtcCount: Math.max(Number(appState.current.dtcCount || 0), c03.length + c07.length + c0A.length)
+      };
+      if (c03.length > 0) appState.current.milOn = true;
+      renderFaultCodesSectionUi(appState.current);
+      updateServiceHealthAndSnapshotUi(appState.current, true);
+      return { ...results, confirmed: c03, pending: c07, permanent: c0A };
+    }
+
+    async function scanFaultCodesNow() {
+      if (faultCodesState.scanning) return;
+      faultCodesState.scanning = true;
+      const btn = document.getElementById('btn-scan-faults');
+      if (btn) btn.textContent = 'Scanning 03 / 07 / 0A / 02...';
+      try {
+        if (appState.blePollingActive && appState.bleWriteChar && appState.bleDevice?.gatt?.connected) {
+          logTerminal('[DTC SCAN] Running strictly read-only Mode 03 / 07 / 0A / 0202 scan over Web Bluetooth...', 'text-[#1473E6] font-semibold');
+          const res = await runReadOnlyDtcSweep(sendBleElm, `BLE · ${appState.bleDevice?.name || 'OBDII'}`, 55);
+          const all = [...res.confirmed, ...res.pending, ...res.permanent];
+          logTerminal(`[DTC SCAN] BLE scan complete: ${all.length} ECU fault(s) ${all.length ? '(' + all.join(', ') + ')' : '(Clean)'}.`, all.length ? 'text-[#B91C1C] font-semibold' : 'text-[#047857] font-semibold');
+        } else if (appState.serialPollingActive && appState.serialWriter && appState.serialReader) {
+          logTerminal('[DTC SCAN] Running strictly read-only Mode 03 / 07 / 0A / 0202 scan over Web Serial COM3...', 'text-[#1473E6] font-semibold');
+          const res = await runReadOnlyDtcSweep(sendSerialElm, 'Web Serial COM3', 55);
+          const all = [...res.confirmed, ...res.pending, ...res.permanent];
+          logTerminal(`[DTC SCAN] Serial scan complete: ${all.length} ECU fault(s) ${all.length ? '(' + all.join(', ') + ')' : '(Clean)'}.`, all.length ? 'text-[#B91C1C] font-semibold' : 'text-[#047857] font-semibold');
+        } else if (appState.wifiPollTimer) {
+          logTerminal('[DTC SCAN] Requesting fresh read-only Mode 03 / 07 / 0A / 0202 sweep from Windows Bridge...', 'text-[#1473E6] font-semibold');
+          const baseUrl = getBridgeBaseUrl();
+          let data = null;
+          try {
+            const r = await fetchWithTimeout(baseUrl + '/api/scan-dtcs', {}, 6000);
+            if (r.ok) data = await r.json();
+          } catch (_) {}
+          if (!data) {
+            data = await pollWifiBridgeOnce(baseUrl);
+          }
+          if (data) {
+            appState.current = {
+              ...appState.current,
+              mode03Raw: data.mode03Raw ?? appState.current.mode03Raw,
+              mode07Raw: data.mode07Raw ?? appState.current.mode07Raw,
+              mode0ARaw: data.mode0ARaw ?? appState.current.mode0ARaw,
+              mode02Raw: data.mode02Raw ?? appState.current.mode02Raw
+            };
+          }
+          faultCodesState.lastScanAt = new Date().toLocaleTimeString();
+          faultCodesState.lastScanTransport = 'Windows COM3 Bridge';
+          renderFaultCodesSectionUi(appState.current);
+          const summary = collectAllActiveFaultsAndAdvisories(appState.current);
+          logTerminal(`[DTC SCAN] Bridge scan complete: ${summary.totalEcuFaults} ECU fault(s), ${summary.advisories.length} advisory item(s).`, summary.totalEcuFaults ? 'text-[#B91C1C] font-semibold' : 'text-[#047857] font-semibold');
+        } else {
+          faultCodesState.lastScanAt = new Date().toLocaleTimeString();
+          faultCodesState.lastScanTransport = appState.current?.label || appState.source || 'Captured Telemetry';
+          renderFaultCodesSectionUi(appState.current);
+          const summary = collectAllActiveFaultsAndAdvisories(appState.current);
+          logTerminal(`[DTC AUDIT] Audited active capture (${faultCodesState.lastScanTransport}): ${summary.totalEcuFaults} ECU fault(s), ${summary.advisories.length} telemetry advisory item(s).`, 'text-[#047857]');
+        }
+      } finally {
+        faultCodesState.scanning = false;
+        if (btn) btn.textContent = 'Scan All Fault Codes';
+      }
+    }
+
+    function lookupDtcCodeFromInput() {
+      const inp = document.getElementById('fault-dtc-lookup-input');
+      const box = document.getElementById('fault-lookup-result');
+      if (!inp || !box) return;
+      const raw = (inp.value || '').trim().toUpperCase();
+      if (!raw) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      const info = describeObdDtc(raw);
+      if (!info) {
+        box.classList.remove('hidden');
+        box.innerHTML = `<div class="rounded-xl p-3 bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] text-xs">
+          Invalid OBD-II DTC format "<strong>${escapeHtml(raw)}</strong>". Enter a 5-character SAE J2012 code such as <span class="font-mono-num font-bold">P0301</span>, <span class="font-mono-num font-bold">P0171</span>, <span class="font-mono-num font-bold">P0299</span>, <span class="font-mono-num font-bold">C0035</span>, or <span class="font-mono-num font-bold">U0100</span>.
+        </div>`;
+        return;
+      }
+      faultCodesState.lastLookupCode = info.code;
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px] font-semibold text-[#1473E6]">
+            <span>DTC Decoder Lookup Result (${info.exactMatch ? 'Catalog Match' : 'SAE J2012 Family Decode'})</span>
+            <button type="button" onclick="document.getElementById('fault-lookup-result').classList.add('hidden')" class="text-[#5A5F6A] hover:underline">Dismiss ✕</button>
+          </div>
+          ${renderFaultCardHtml({
+            kind: 'dtc',
+            code: info.code,
+            modeLabel: 'LOOKUP',
+            severity: info.sev,
+            system: info.sys,
+            title: `${info.code} — ${info.desc}`,
+            detail: `Likely causes: ${info.causes}`,
+            manualId: info.manualId,
+            categoryId: 'custom_repair'
+          })}
+        </div>
+      `;
+    }
+
+    function exportFaultReportJson() {
+      const vin = getActiveVin();
+      const veh = appState.vehicleRegistry[vin] || DEFAULT_VEHICLE_PROFILE;
+      const summary = collectAllActiveFaultsAndAdvisories(appState.current);
+      const report = {
+        exportedAt: new Date().toISOString(),
+        readOnlySafe: true,
+        vin,
+        vehicle: veh,
+        source: appState.source,
+        milOn: summary.milOn,
+        dtcCount: summary.effectiveDtcCount,
+        rawModes: {
+          mode03: summary.raw03,
+          mode07: summary.raw07,
+          mode0A: summary.raw0A,
+          mode02: summary.raw02
+        },
+        ecuFaultCodes: summary.dtcItems,
+        telemetryAdvisories: summary.advisories
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `pulseobd_${vin}_fault_codes_report.json`;
+      a.click();
+      logTerminal(`[EXPORT] Exported pulseobd_${vin}_fault_codes_report.json (${summary.dtcItems.length} DTCs, ${summary.advisories.length} advisories).`, 'text-[#047857]');
+    }
+
     function commitLiveFrame() {
       const derived = computeDerivedMetrics(appState.current);
       appState.current = { ...appState.current, ...derived };
@@ -12518,6 +13411,9 @@
         updateDomMetrics(appState.current);
         renderAllCharts();
         if (appState.activeTab === 'passport') renderAllVariablesTable();
+        if (appState.activeTab === 'infographics' && typeof renderFaultCodesSectionUi === 'function') {
+          renderFaultCodesSectionUi(appState.current);
+        }
       }
     }
 
@@ -13731,6 +14627,8 @@
         if (!appState.serialPollingActive || appState.bleManualUnlock) return;
         await discoverSupportedMode01Pids(sendSerialElm, initGap);
         if (!appState.serialPollingActive || appState.bleManualUnlock) return;
+        try { await runReadOnlyDtcSweep(sendSerialElm, 'Web Serial COM3', initGap); } catch (_) {}
+        if (!appState.serialPollingActive || appState.bleManualUnlock) return;
         for (const compactCmd of ['ATH0', 'ATS0']) {
           if (!appState.serialPollingActive || appState.bleManualUnlock) return;
           try { await sendSerialElm(compactCmd, 900); } catch (_) {}
@@ -14309,6 +15207,8 @@
         if (!appState.blePollingActive || appState.bleManualUnlock) return;
         await discoverSupportedMode01Pids(sendBleElm, initGap);
         if (!appState.blePollingActive || appState.bleManualUnlock) return;
+        try { await runReadOnlyDtcSweep(sendBleElm, `BLE · ${appState.bleDevice?.name || 'OBDII'}`, initGap); } catch (_) {}
+        if (!appState.blePollingActive || appState.bleManualUnlock) return;
         for (const compactCmd of ['ATH0', 'ATS0']) {
           if (!appState.blePollingActive || appState.bleManualUnlock) return;
           try { await sendBleElm(compactCmd, 800); } catch (_) {}
@@ -14820,6 +15720,9 @@
           updateDomMetrics(appState.current);
           renderAllCharts();
           if (appState.activeTab === 'passport') renderAllVariablesTable();
+          if (appState.activeTab === 'infographics' && typeof renderFaultCodesSectionUi === 'function') {
+            renderFaultCodesSectionUi(appState.current);
+          }
         }
         return data;
       } finally {

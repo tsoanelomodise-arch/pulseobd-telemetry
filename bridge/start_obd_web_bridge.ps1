@@ -1023,6 +1023,10 @@ function Read-AllLiveTelemetry {
             $script:CachedM03 = Send-ElmReadOnly $Port '03' 1100
             if ($GapMs -gt 0) { Start-Sleep -Milliseconds $GapMs }
             $script:CachedM07 = Send-ElmReadOnly $Port '07' 1100
+            if ($GapMs -gt 0) { Start-Sleep -Milliseconds $GapMs }
+            try { $script:CachedM0A = Send-ElmReadOnly $Port '0A' 1100 } catch {}
+            if ($GapMs -gt 0) { Start-Sleep -Milliseconds $GapMs }
+            try { $script:CachedM02 = Send-ElmReadOnly $Port '0202' 1100 } catch {}
         }
     }
 
@@ -1031,6 +1035,8 @@ function Read-AllLiveTelemetry {
     $atrv = $script:CachedAtrv
     $m03  = $script:CachedM03
     $m07  = $script:CachedM07
+    $m0A  = if ($script:CachedM0A) { $script:CachedM0A } else { '' }
+    $m02  = if ($script:CachedM02) { $script:CachedM02 } else { '' }
 
     $b01 = $bytesMap['0101']; $b04 = $bytesMap['0104']
     $b05 = $bytesMap['0105']; $b06 = $bytesMap['0106']; $b07 = $bytesMap['0107']
@@ -1100,6 +1106,8 @@ function Read-AllLiveTelemetry {
         secO2Trim  = if ($b56 -and $b56.Count -ge 1) { [Math]::Round(($b56[0] - 128) * 100.0 / 128.0, 2) } else { 0 }
         mode03Raw  = $m03
         mode07Raw  = $m07
+        mode0ARaw  = $m0A
+        mode02Raw  = $m02
         mode01Raw  = $rawMap
         staticDump = $StaticSession
         btCoexist  = (Get-BtCoexistStatus -Port $Port -PortName $script:ComPort)
@@ -1488,6 +1496,43 @@ try {
                 $jsonBytes = $Utf8NoBom.GetBytes(($liveObj | ConvertTo-Json -Depth 6 -Compress))
                 $res.ContentType = 'application/json; charset=utf-8'
                 $res.OutputStream.Write($jsonBytes, 0, $jsonBytes.Length)
+            } elseif ($reqPath -eq '/api/scan-dtcs') {
+                if (-not $script:BtManualUnlocked -and ([DateTime]::UtcNow -ge $script:BtYieldUntilUtc)) {
+                    try {
+                        if (-not $port.IsOpen) {
+                            $null = Open-ObdComPort -Port $port -FastReopen
+                            Invoke-FastElmInit -Port $port
+                        }
+                        $script:CachedM03 = Send-ElmReadOnly $port '03' 1600
+                        Start-Sleep -Milliseconds 45
+                        $script:CachedM07 = Send-ElmReadOnly $port '07' 1600
+                        Start-Sleep -Milliseconds 45
+                        try { $script:CachedM0A = Send-ElmReadOnly $port '0A' 1500 } catch {}
+                        Start-Sleep -Milliseconds 45
+                        try { $script:CachedM02 = Send-ElmReadOnly $port '0202' 1500 } catch {}
+                        if ($latestPayload) {
+                            $latestPayload['mode03Raw'] = $script:CachedM03
+                            $latestPayload['mode07Raw'] = $script:CachedM07
+                            $latestPayload['mode0ARaw'] = $script:CachedM0A
+                            $latestPayload['mode02Raw'] = $script:CachedM02
+                        }
+                    } catch {
+                        Write-Warning "DTC scan note: $($_.Exception.Message)"
+                    }
+                }
+                $dtcOut = [ordered]@{
+                    ok        = $true
+                    readOnly  = $true
+                    timestamp = (Get-Date).ToUniversalTime().ToString('o')
+                    vin       = if ($ActiveVehicle -and $ActiveVehicle.vin) { [string]$ActiveVehicle.vin } else { 'AAVZZZ6RZHU112564' }
+                    mode03Raw = if ($script:CachedM03) { $script:CachedM03 } else { '' }
+                    mode07Raw = if ($script:CachedM07) { $script:CachedM07 } else { '' }
+                    mode0ARaw = if ($script:CachedM0A) { $script:CachedM0A } else { '' }
+                    mode02Raw = if ($script:CachedM02) { $script:CachedM02 } else { '' }
+                }
+                $dtcBytes = $Utf8NoBom.GetBytes(($dtcOut | ConvertTo-Json -Depth 4 -Compress))
+                $res.ContentType = 'application/json; charset=utf-8'
+                $res.OutputStream.Write($dtcBytes, 0, $dtcBytes.Length)
             } elseif ($reqPath -eq '/api/bt-yield') {
                 $durMs = 20000
                 $doRelease = $true
