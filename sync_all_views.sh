@@ -2,15 +2,9 @@
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ARTIFACT_DIR="/home/antigravity/.gemini/jetski/brain/v1/default/jetski_remote_agents_3p/da11f8e9-2af2-4cb6-bd05-445122ca51c7"
-if [[ -z "${STUDIO_SRC:-}" ]]; then
-  if [[ -f "$ARTIFACT_DIR/obd_drive_studio.html" ]]; then
-    STUDIO_SRC="$ARTIFACT_DIR/obd_drive_studio.html"
-  else
-    STUDIO_SRC="$REPO_DIR/PulseOBD_Studio.html"
-  fi
-fi
-WIDGET_SRC="${WIDGET_SRC:-$ARTIFACT_DIR/obd_live_cockpit_widget.html}"
+ARTIFACT_DIR="${ARTIFACT_DIR:-}"
+STUDIO_SRC="${STUDIO_SRC:-$REPO_DIR/PulseOBD_Studio.html}"
+WIDGET_SRC="${WIDGET_SRC:-}"
 TAILWIND_CACHE="/tmp/tailwind.min.js"
 TAILWIND_URL="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"
 
