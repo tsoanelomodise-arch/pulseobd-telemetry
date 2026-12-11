@@ -174,25 +174,74 @@ function Initialize-CloudEndpointUrls {
     }
 }
 
+$script:ComOpenFailCount = 0
+
+function Resolve-BtAddressForComPort {
+    param([string]$TargetComPort = 'COM3')
+    try {
+        $pnp = Get-CimInstance Win32_PnPEntity -Filter "Name LIKE '%($TargetComPort)%'" -ErrorAction SilentlyContinue | Select-Object -First 1
+        if ($pnp -and $pnp.PNPDeviceID -match 'BTHENUM\\DEV_([0-9A-Fa-f]{12})') {
+            return [Convert]::ToUInt64($Matches[1], 16)
+        }
+    } catch {}
+    return [uint64]0x0010CC4F3603
+}
+
 function Refresh-ObdRfcomm {
+    param([string]$TargetComPort = $script:ComPort)
+    $dev = $null
+    $rfResult = $null
     try {
         Add-Type -AssemblyName System.Runtime.WindowsRuntime
         $asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
             $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
         })[0]
-        function Await($WinRtTask, $ResultType) {
+        function Await([object]$WinRtTask, [Type]$ResultType) {
             $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
             $netTask = $asTask.Invoke($null, @($WinRtTask))
-            $netTask.Wait(-1) | Out-Null
+            if (-not $netTask.Wait(4000)) {
+                throw 'WinRT Bluetooth RFCOMM operation timed out after 4s'
+            }
             $netTask.Result
         }
         [Windows.Devices.Bluetooth.BluetoothDevice,Windows.Devices.Bluetooth,ContentType=WindowsRuntime] | Out-Null
         [Windows.Devices.Bluetooth.Rfcomm.RfcommDeviceService,Windows.Devices.Bluetooth,ContentType=WindowsRuntime] | Out-Null
-        $dev = Await ([Windows.Devices.Bluetooth.BluetoothDevice]::FromBluetoothAddressAsync(0x0010CC4F3603)) ([Windows.Devices.Bluetooth.BluetoothDevice])
-        $null = Await ($dev.GetRfcommServicesForIdAsync([Windows.Devices.Bluetooth.Rfcomm.RfcommServiceId]::SerialPort, [Windows.Devices.Bluetooth.BluetoothCacheMode]::Uncached)) ([Windows.Devices.Bluetooth.Rfcomm.RfcommDeviceServicesResult])
+        $btAddr = Resolve-BtAddressForComPort -TargetComPort $TargetComPort
+        $dev = Await ([Windows.Devices.Bluetooth.BluetoothDevice]::FromBluetoothAddressAsync($btAddr)) ([Windows.Devices.Bluetooth.BluetoothDevice])
+        if ($dev) {
+            $rfResult = Await ($dev.GetRfcommServicesForIdAsync([Windows.Devices.Bluetooth.Rfcomm.RfcommServiceId]::SerialPort, [Windows.Devices.Bluetooth.BluetoothCacheMode]::Uncached)) ([Windows.Devices.Bluetooth.Rfcomm.RfcommDeviceServicesResult])
+        }
     } catch {
         Write-Warning "RFCOMM wake-up note: $($_.Exception.Message)"
+    } finally {
+        try { if ($rfResult -is [IDisposable]) { $rfResult.Dispose() } } catch {}
+        try { if ($dev -is [IDisposable]) { $dev.Dispose() } } catch {}
     }
+}
+
+function New-ObdSerialPortInstance {
+    param(
+        [string]$PortName = 'COM3',
+        [int]$PortBaud = 38400
+    )
+    $sp = New-Object System.IO.Ports.SerialPort $PortName, $PortBaud, 'None', 8, 'One'
+    $sp.ReadTimeout = 2000
+    $sp.WriteTimeout = 2000
+    $sp.DtrEnable = $true
+    $sp.RtsEnable = $true
+    return $sp
+}
+
+function Reset-ObdSerialPort {
+    param([System.IO.Ports.SerialPort]$Port)
+    $pName = if ($Port -and $Port.PortName) { $Port.PortName } elseif ($script:ComPort) { $script:ComPort } else { 'COM3' }
+    $pBaud = if ($Port -and $Port.BaudRate) { $Port.BaudRate } elseif ($script:BaudRate) { $script:BaudRate } else { 38400 }
+    if ($Port) {
+        try { if ($Port.IsOpen) { $Port.Close() } } catch {}
+        try { $Port.Dispose() } catch {}
+    }
+    Start-Sleep -Milliseconds 150
+    return (New-ObdSerialPortInstance -PortName $pName -PortBaud $pBaud)
 }
 
 function Test-ReadOnlyCommand {
@@ -217,20 +266,26 @@ function Open-ObdComPort {
         [System.IO.Ports.SerialPort]$Port,
         [switch]$FastReopen
     )
-    if ($Port.IsOpen) { return $true }
+    if ($Port.IsOpen) {
+        $script:ComOpenFailCount = 0
+        return $true
+    }
     $maxTries = if ($FastReopen) { 2 } else { 3 }
     for ($attempt = 1; $attempt -le $maxTries; $attempt++) {
         try {
-            if (-not $FastReopen -and $attempt -gt 1) {
-                Refresh-ObdRfcomm
-                Start-Sleep -Milliseconds 700
-            } elseif ($FastReopen -and $attempt -gt 1) {
+            $shouldRefreshRfcomm = (-not $FastReopen -and $attempt -gt 1) -or ($FastReopen -and ($script:ComOpenFailCount -gt 0) -and (($script:ComOpenFailCount % 3) -eq 0) -and $attempt -eq 1)
+            if ($shouldRefreshRfcomm) {
+                Refresh-ObdRfcomm -TargetComPort $Port.PortName
+                Start-Sleep -Milliseconds 500
+            } elseif ($attempt -gt 1) {
                 Start-Sleep -Milliseconds 350
             }
             $Port.Open()
             Start-Sleep -Milliseconds 120
+            $script:ComOpenFailCount = 0
             return $true
         } catch {
+            $script:ComOpenFailCount++
             if ($attempt -eq $maxTries) {
                 throw "Could not open $($Port.PortName) after $maxTries attempts: $($_.Exception.Message)"
             }
@@ -1152,11 +1207,35 @@ $allMode01Pids = @(
     '0146','0147','0149','014A','014C','0151','0156'
 )
 
-$port = New-Object System.IO.Ports.SerialPort $ComPort, $BaudRate, 'None', 8, 'One'
-$port.ReadTimeout = 2000
-$port.WriteTimeout = 2000
-$port.DtrEnable = $true
-$port.RtsEnable = $true
+function Find-PairedBluetoothComPort {
+    param([string]$PreferredPort = 'COM3')
+    try {
+        $avail = [System.IO.Ports.SerialPort]::GetPortNames()
+        if ($avail -contains $PreferredPort) { return $PreferredPort }
+        $btPorts = Get-CimInstance Win32_PnPEntity -Filter "Name LIKE '%Standard Serial over Bluetooth link%'" -ErrorAction SilentlyContinue |
+            ForEach-Object {
+                if ($_.Name -match '\((COM\d+)\)') {
+                    [pscustomobject]@{ Port = $Matches[1]; Pnp = [string]$_.PNPDeviceID }
+                }
+            } | Where-Object { $_ -and ($avail -contains $_.Port) }
+        $outgoing = $btPorts | Where-Object { $_.Pnp -match 'BTHENUM\\DEV_' -and $_.Pnp -notmatch '_00000000_' } | Select-Object -First 1
+        if ($outgoing -and $outgoing.Port) { return $outgoing.Port }
+        $anyBt = $btPorts | Select-Object -First 1
+        if ($anyBt -and $anyBt.Port) { return $anyBt.Port }
+    } catch {}
+    return $PreferredPort
+}
+
+if (-not $PSBoundParameters.ContainsKey('ComPort')) {
+    $detectedPort = Find-PairedBluetoothComPort -PreferredPort $ComPort
+    if ($detectedPort -and $detectedPort -ne $ComPort) {
+        Write-Host "[BT AUTO] Switched COM port from $ComPort to detected Bluetooth SPP port $detectedPort" -ForegroundColor Cyan
+        $ComPort = $detectedPort
+    }
+}
+
+$port = New-ObdSerialPortInstance -PortName $ComPort -PortBaud $BaudRate
+$script:ConsecutiveEmptyElmCycles = 0
 
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$HttpPort/")
@@ -1455,6 +1534,7 @@ try {
             $req = $ctx.Request
             $res = $ctx.Response
             $res.Headers.Add('Access-Control-Allow-Origin', '*')
+            $res.Headers.Add('Access-Control-Allow-Private-Network', 'true')
             $res.Headers.Add('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
             $res.Headers.Add('Access-Control-Allow-Headers', 'Content-Type')
 
@@ -1847,6 +1927,14 @@ try {
                     }
                 }
                 $latestPayload = Read-AllLiveTelemetry -Port $port -PidList $allMode01Pids -StaticSession $staticSession -VehicleInfo $ActiveVehicle -GapMs $CoexistGapMs
+                if ($latestPayload -and -not $latestPayload.ecuAwake -and -not $latestPayload.atrv) {
+                    $script:ConsecutiveEmptyElmCycles++
+                    if ($script:ConsecutiveEmptyElmCycles -ge 3) {
+                        throw 'COM port silent / RFCOMM link unresponsive (entering Ignition Standby)'
+                    }
+                } else {
+                    $script:ConsecutiveEmptyElmCycles = 0
+                }
                 if ($latestPayload -and $latestPayload.ecuAwake) {
                     $script:EcuOffCycles = 0
                     if (-not $script:EcuDiscovered) {
@@ -1875,7 +1963,9 @@ try {
                     $script:StandbyLogged = $true
                     Write-Host "[IGNITION STANDBY] $ComPort sleeping/out of range ($($_.Exception.Message)) — waiting silently for vehicle ignition ON..." -ForegroundColor Yellow
                 }
+                $script:ConsecutiveEmptyElmCycles = 0
                 Close-ObdComPort -Port $port
+                $port = Reset-ObdSerialPort -Port $port
                 $script:ElmInitialized = $false
                 $script:EcuDiscovered = $false
             } finally {

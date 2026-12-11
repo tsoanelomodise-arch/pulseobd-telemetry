@@ -5681,6 +5681,11 @@
       bleReconnectResolve: null,
       bleReconnectAttempt: 0,
       bleAutoRestoring: false,
+      bleConnectInFlight: false,
+      bleBeaconFired: false,
+      blePermissionGrantLost: false,
+      bleGetDevicesCount: null,
+      bleLastProbeAtMs: 0,
       bleAdvWatchCtrl: null,
       bleAdvWatchDev: null,
       bleAdvWatching: false,
@@ -5710,8 +5715,20 @@
     function savePairedBleRecord(patch) {
       try {
         const prev = loadPairedBleRecord() || {};
-        const next = { ...prev, ...patch };
+        const mergedNames = [...new Set([
+          patch?.name,
+          prev.name,
+          ...(Array.isArray(prev.knownNames) ? prev.knownNames : [])
+        ].filter(Boolean))].slice(0, 6);
+        const keepVal = patch && patch.keepPaired !== undefined
+          ? Boolean(patch.keepPaired)
+          : (prev.keepPaired !== undefined ? Boolean(prev.keepPaired) : true);
+        const next = { ...prev, ...patch, keepPaired: keepVal, knownNames: mergedNames };
         localStorage.setItem(PAIRED_BLE_KEY, JSON.stringify(next));
+        if (patch && (patch.id || patch.lastConnectedAt)) {
+          passiveState.blePermissionGrantLost = false;
+        }
+        if (typeof syncBlePersistenceDiagBanner === 'function') syncBlePersistenceDiagBanner();
         return next;
       } catch (_) {
         return patch || null;
@@ -5720,6 +5737,137 @@
 
     function clearPairedBleRecord() {
       try { localStorage.removeItem(PAIRED_BLE_KEY); } catch (_) {}
+      passiveState.blePermissionGrantLost = false;
+      if (typeof syncBlePersistenceDiagBanner === 'function') syncBlePersistenceDiagBanner();
+    }
+
+    async function copyPermanentBleFlagToClipboard() {
+      const flagUrl = 'chrome://flags/#enable-web-bluetooth-new-permissions-backend';
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(flagUrl);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = flagUrl;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        const statusEl = document.getElementById('ble-flag-copy-status');
+        if (statusEl) {
+          statusEl.textContent = 'Copied! Paste into Chrome address bar → Enabled → Relaunch';
+          statusEl.className = 'text-[11px] font-semibold text-[#047857]';
+        }
+        if (typeof logTerminal === 'function') {
+          logTerminal(`[BLE] Copied ${flagUrl} — paste in Chrome address bar, set to Enabled, and relaunch for permanent zero-repairs pairing.`, 'text-[#047857] font-semibold');
+        }
+      } catch (_) {
+        const statusEl = document.getElementById('ble-flag-copy-status');
+        if (statusEl) statusEl.textContent = flagUrl;
+      }
+    }
+
+    async function reauthorizeSavedBleDevice() {
+      const saved = loadPairedBleRecord();
+      const targetName = (saved && saved.name) ? String(saved.name).trim() : '';
+      try {
+        await connectWebBluetooth({
+          forceNewPicker: true,
+          filterSavedName: targetName || undefined
+        });
+      } catch (err) {
+        if (targetName && err && err.name === 'NotFoundError' && !/cancel/i.test(String(err.message || ''))) {
+          await connectWebBluetooth({ forceNewPicker: true });
+        }
+      }
+    }
+
+    function syncBlePersistenceDiagBanner() {
+      if (typeof document === 'undefined') return;
+      const isFileOrigin = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:');
+      const savedBle = loadPairedBleRecord();
+      const btSection = document.getElementById('tab-bluetooth');
+      const bleBanner = document.getElementById('ble-paired-banner');
+
+      if (btSection) {
+        let originEl = document.getElementById('ble-origin-diag-banner');
+        if (isFileOrigin) {
+          if (!originEl) {
+            originEl = document.createElement('div');
+            originEl.id = 'ble-origin-diag-banner';
+            originEl.className = 'rounded-xl p-3 bg-[#FFFBEB] border border-[#FDE68A] text-xs text-[#92400E] flex flex-wrap items-center justify-between gap-2';
+            const firstChild = btSection.firstElementChild;
+            if (firstChild && firstChild.nextSibling) {
+              btSection.insertBefore(originEl, firstChild.nextSibling);
+            } else {
+              btSection.prepend(originEl);
+            }
+          }
+          originEl.classList.remove('hidden');
+          originEl.innerHTML = `
+            <div class="space-y-0.5 min-w-0">
+              <strong class="block text-[#92400E]">Opened via local <span class="font-mono-num">file://</span> — Chrome wipes Bluetooth pairing on file close</strong>
+              <span class="block text-[11px] text-[#78350F]">For zero re-pairing on Windows, double-click <span class="font-mono-num font-bold">Launch_PulseOBD.bat</span> (opens <span class="font-mono-num font-bold">http://localhost:8765</span>) or use the hosted HTTPS app.</span>
+            </div>
+            <button type="button" onclick="connectWifiBridge()" class="px-3 py-1.5 rounded-lg bg-[#222222] text-white font-semibold text-xs shrink-0 hover:bg-[#3B3E45] transition">Connect Local Bridge (:8765)</button>
+          `;
+        } else if (originEl) {
+          originEl.classList.add('hidden');
+        }
+      }
+
+      if (!bleBanner) return;
+      const hasLive = Boolean(appState.bleDevice || appState.blePollingActive || appState.serialPollingActive || appState.wifiPollTimer);
+      const needsPermFix = Boolean(
+        !isFileOrigin
+        && savedBle
+        && savedBle.keepPaired !== false
+        && passiveState.blePermissionGrantLost
+        && !appState.bleDevice
+        && !appState.blePollingActive
+      );
+
+      let diagEl = document.getElementById('ble-perm-diag-banner');
+      if (!needsPermFix || hasLive) {
+        if (diagEl) diagEl.classList.add('hidden');
+        return;
+      }
+
+      bleBanner.classList.remove('hidden');
+      const pillEl = document.getElementById('ble-paired-banner-pill');
+      const subEl = document.getElementById('ble-paired-banner-sub');
+      const adapterName = (savedBle && savedBle.name) ? savedBle.name : 'OBD-II BLE';
+      if (pillEl) {
+        pillEl.textContent = 'RE-AUTHORIZE ONCE';
+        pillEl.className = 'text-xs px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] font-mono-num font-bold shrink-0';
+      }
+      if (subEl) {
+        subEl.textContent = 'Chrome cleared hardware BLE grant on close — tap Re-Authorize below or enable Chrome Permanent Flag';
+      }
+
+      if (!diagEl) {
+        diagEl = document.createElement('div');
+        diagEl.id = 'ble-perm-diag-banner';
+        bleBanner.insertAdjacentElement('afterend', diagEl);
+      }
+      diagEl.className = 'rounded-xl p-3 bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-xs space-y-1.5';
+      diagEl.innerHTML = `
+        <div class="font-semibold">Why Chrome asked to re-pair <span class="font-mono-num">${escapeHtml(adapterName)}</span>:</div>
+        <p class="text-[11px] leading-relaxed text-[#78350F]">
+          PulseOBD saved your adapter record, but Chrome's default backend cleared <span class="font-mono-num">getDevices()</span> permission after closing.
+          Enable Chrome's official persistent-permission flag once below so Android/Windows Chrome <strong>never asks again</strong> (or use Windows <strong>COM3 Bridge / Web Serial</strong> for Classic BT adapters).
+        </p>
+        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+          <button type="button" onclick="reauthorizeSavedBleDevice()" class="px-2.5 py-1 rounded-lg bg-[#222222] text-white font-semibold text-[11px] hover:bg-[#3B3E45] transition">Re-Authorize ${escapeHtml(adapterName)}</button>
+          <button type="button" onclick="copyPermanentBleFlagToClipboard()" class="px-2.5 py-1 rounded-lg bg-white border border-[#F59E0B] text-[#92400E] font-semibold text-[11px] hover:bg-[#FEF3C7] transition">Copy Chrome Permanent-Pair Flag</button>
+          <button type="button" onclick="connectWifiBridge()" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4D6DC] text-[#222222] font-semibold text-[11px] hover:bg-[#F7F8FA] transition">Use Bridge (:8765)</button>
+          <button type="button" onclick="connectWebSerial()" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4D6DC] text-[#222222] font-semibold text-[11px] hover:bg-[#F7F8FA] transition">Use Web Serial (COM3)</button>
+        </div>
+        <div id="ble-flag-copy-status" class="text-[11px] font-mono-num text-[#78350F] break-all">chrome://flags/#enable-web-bluetooth-new-permissions-backend</div>
+      `;
     }
 
     function loadPairedSerialRecord() {
@@ -13497,6 +13645,7 @@
     }
 
     function wakePendingBleReconnectSleep() {
+      passiveState.bleLastReconnectProbeMs = 0;
       if (passiveState.bleReconnectTimer) {
         clearTimeout(passiveState.bleReconnectTimer);
         passiveState.bleReconnectTimer = null;
@@ -13535,19 +13684,21 @@
       if (passiveState.bleAdvWatching && passiveState.bleAdvWatchDev === dev) return true;
 
       stopBleIgnitionBeaconWatch();
+      passiveState.bleBeaconFired = false;
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       passiveState.bleAdvWatchCtrl = ctrl;
       passiveState.bleAdvWatchDev = dev;
       passiveState.bleAdvWatching = true;
 
       const onBeacon = () => {
+        passiveState.bleBeaconFired = true;
         stopBleIgnitionBeaconWatch();
         if (passiveState.bleUserDisconnected || appState.bleManualUnlock || !isBleAutoReconnectEnabled()) return;
         if (dev.gatt && dev.gatt.connected && appState.blePollingActive) return;
         logTerminal(`[BLE IGNITION] Detected paired adapter "${dev.name || 'OBD-II BLE'}" waking up — connecting automatically...`, 'text-[#047857] font-semibold');
         if (passiveState.bleReconnecting) {
           wakePendingBleReconnectSleep();
-        } else {
+        } else if (!passiveState.bleConnectInFlight) {
           appState.bleDevice = dev;
           appState.lastBleDevice = dev;
           connectBleGattDevice(dev, { isReconnect: true, useWatchAdv: false }).catch(() => {
@@ -13628,51 +13779,65 @@
     async function gattConnectSmart(dev, { timeoutMs = 8000, useWatchAdv = true, advTimeoutMs = 6000 } = {}) {
       if (!dev || !dev.gatt) throw new Error('BLE GATT unavailable on selected device');
       if (dev.gatt.connected) return dev.gatt;
+      if (passiveState.bleConnectInFlight) {
+        const waitEnd = Date.now() + Math.min(timeoutMs, 4000);
+        while (passiveState.bleConnectInFlight && Date.now() < waitEnd) {
+          if (dev.gatt.connected) return dev.gatt;
+          await new Promise(r => setTimeout(r, 120));
+        }
+        if (dev.gatt.connected) return dev.gatt;
+        if (passiveState.bleConnectInFlight) throw new Error('GATT connect already in progress');
+      }
+      passiveState.bleConnectInFlight = true;
       try {
-        return await gattConnectWithTimeout(dev, timeoutMs);
-      } catch (firstErr) {
-        if (!useWatchAdv || typeof dev.watchAdvertisements !== 'function' || passiveState.bleUserDisconnected || appState.bleManualUnlock) {
-          throw firstErr;
-        }
-        // Refresh Chromium's 3-minute BLE advertisement cache without popping OS requestDevice picker
-        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-        let advTimer = null;
         try {
-          await new Promise((resolve, reject) => {
-            let done = false;
-            const cleanup = () => {
-              if (advTimer) { clearTimeout(advTimer); advTimer = null; }
-              try { dev.removeEventListener('advertisementreceived', onAdv); } catch (_) {}
-              if (ctrl) { try { ctrl.abort(); } catch (_) {} }
-            };
-            const onAdv = () => {
-              if (done) return;
-              done = true;
-              cleanup();
-              resolve();
-            };
-            dev.addEventListener('advertisementreceived', onAdv, { once: true });
-            advTimer = setTimeout(() => {
-              if (done) return;
-              done = true;
-              cleanup();
-              reject(firstErr);
-            }, advTimeoutMs);
-            Promise.resolve(dev.watchAdvertisements(ctrl ? { signal: ctrl.signal } : undefined)).catch(() => {
-              if (done) return;
-              done = true;
-              cleanup();
-              reject(firstErr);
+          return await gattConnectWithTimeout(dev, timeoutMs);
+        } catch (firstErr) {
+          if (!useWatchAdv || typeof dev.watchAdvertisements !== 'function' || passiveState.bleUserDisconnected || appState.bleManualUnlock) {
+            throw firstErr;
+          }
+          // Refresh Chromium's 3-minute BLE advertisement cache without popping OS requestDevice picker
+          const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          let advTimer = null;
+          try {
+            await new Promise((resolve, reject) => {
+              let done = false;
+              const cleanup = () => {
+                if (advTimer) { clearTimeout(advTimer); advTimer = null; }
+                try { dev.removeEventListener('advertisementreceived', onAdv); } catch (_) {}
+                if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+              };
+              const onAdv = () => {
+                if (done) return;
+                done = true;
+                cleanup();
+                resolve();
+              };
+              dev.addEventListener('advertisementreceived', onAdv, { once: true });
+              advTimer = setTimeout(() => {
+                if (done) return;
+                done = true;
+                cleanup();
+                reject(firstErr);
+              }, advTimeoutMs);
+              Promise.resolve(dev.watchAdvertisements(ctrl ? { signal: ctrl.signal } : undefined)).catch(() => {
+                if (done) return;
+                done = true;
+                cleanup();
+                reject(firstErr);
+              });
             });
-          });
-        } finally {
-          if (advTimer) clearTimeout(advTimer);
-          if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+          } finally {
+            if (advTimer) clearTimeout(advTimer);
+            if (ctrl) { try { ctrl.abort(); } catch (_) {} }
+          }
+          if (passiveState.bleUserDisconnected || appState.bleManualUnlock) {
+            throw new Error('Connection canceled by user');
+          }
+          return await gattConnectWithTimeout(dev, timeoutMs);
         }
-        if (passiveState.bleUserDisconnected || appState.bleManualUnlock) {
-          throw new Error('Connection canceled by user');
-        }
-        return await gattConnectWithTimeout(dev, timeoutMs);
+      } finally {
+        passiveState.bleConnectInFlight = false;
       }
     }
 
@@ -14570,21 +14735,65 @@
           });
           if (match) return match;
         }
+        if (saved && typeof saved.portIndex === 'number' && ports[saved.portIndex]) {
+          if (ports.length === 1 || ports[saved.portIndex] !== passiveState.serialLastFailedPort) {
+            return ports[saved.portIndex];
+          }
+        }
+        if (ports.length > 1 && passiveState.serialLastFailedPort) {
+          const altPort = ports.find(p => p !== passiveState.serialLastFailedPort);
+          if (altPort) return altPort;
+        }
         return ports[0];
       } catch (_) {
         return null;
       }
     }
 
-    async function openSerialPortSession(port, { isReconnect = false } = {}) {
+    async function getPermittedSerialPortsRanked(saved) {
+      if (!('serial' in navigator) || typeof navigator.serial.getPorts !== 'function') return [];
+      try {
+        const ports = await navigator.serial.getPorts();
+        if (!Array.isArray(ports) || !ports.length) return [];
+        const preferred = await findPermittedSerialPort(saved);
+        if (!preferred) return ports;
+        return [preferred, ...ports.filter(p => p !== preferred)];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    async function openSerialPortSession(port, { isReconnect = false, _triedPorts = null } = {}) {
       if (!port) throw new Error('No Serial port available');
-      if (appState.serialPort && appState.serialPort !== port) {
+      const tried = _triedPorts instanceof Set ? _triedPorts : new Set();
+      tried.add(port);
+      const mySeq = (appState._serialLoopSeq = (appState._serialLoopSeq || 0) + 1);
+      if (appState._serialLoopPromise || (appState.serialPort && appState.serialPort !== port) || appState.serialReader || appState.serialWriter || port.readable?.locked || port.writable?.locked) {
         appState.serialPollingActive = false;
         await waitForSerialCmdIdle(1000);
         await closeSerialPortQuietly();
+        if (appState._serialLoopPromise) {
+          await Promise.race([appState._serialLoopPromise, new Promise(r => setTimeout(r, 900))]);
+        }
       }
-      if (!port.readable || !port.writable) {
-        await port.open({ baudRate: 38400, dataBits: 8, stopBits: 1, parity: 'none' });
+      if (appState._serialLoopSeq !== mySeq) return;
+      try {
+        if (!port.readable || !port.writable) {
+          await port.open({ baudRate: 38400, dataBits: 8, stopBits: 1, parity: 'none' });
+        }
+        passiveState.serialLastFailedPort = null;
+      } catch (openErr) {
+        passiveState.serialLastFailedPort = port;
+        if ('serial' in navigator && typeof navigator.serial.getPorts === 'function') {
+          try {
+            const ranked = await getPermittedSerialPortsRanked(loadPairedSerialRecord());
+            const nextPort = ranked.find(p => p && !tried.has(p));
+            if (nextPort) {
+              return await openSerialPortSession(nextPort, { isReconnect, _triedPorts: tried });
+            }
+          } catch (_) {}
+        }
+        throw openErr;
       }
       appState.serialPort = port;
       appState.lastSerialPort = port;
@@ -14597,11 +14806,21 @@
 
       let info = {};
       try { info = typeof port.getInfo === 'function' ? (port.getInfo() || {}) : {}; } catch (_) {}
+      let portIndex = 0;
+      try {
+        if ('serial' in navigator && typeof navigator.serial.getPorts === 'function') {
+          const allP = await navigator.serial.getPorts();
+          const foundIdx = Array.isArray(allP) ? allP.indexOf(port) : -1;
+          if (foundIdx >= 0) portIndex = foundIdx;
+        }
+      } catch (_) {}
       const prevSer = loadPairedSerialRecord();
       savePairedSerialRecord({
         label: prevSer?.label || 'COM3 SPP',
         usbVendorId: info.usbVendorId,
         usbProductId: info.usbProductId,
+        bluetoothServiceClassId: info.bluetoothServiceClassId,
+        portIndex,
         pairedAt: prevSer?.pairedAt || new Date().toISOString(),
         lastConnectedAt: new Date().toISOString(),
         keepPaired: isBleAutoReconnectEnabled()
@@ -14612,12 +14831,17 @@
       updateBtCoexistUi();
       renderConnectedBtDevicesUi();
       logTerminal(`[SERIAL] ${isReconnect ? 'Auto-reconnected' : 'Connected & remembered'} COM3 (38400 8N1) without re-pairing — auto-activates as soon as ignition is ON.`, 'text-[#047857] font-semibold');
-      runSerialPollingLoop(isReconnect).catch(err => {
+      const loopPromise = runSerialPollingLoop(isReconnect, mySeq).catch(err => {
         logTerminal(`[SERIAL LOOP] Note: ${err.message}`, 'text-[#B45309]');
+      }).finally(() => {
+        if (appState._serialLoopPromise === loopPromise) {
+          appState._serialLoopPromise = null;
+        }
       });
+      appState._serialLoopPromise = loopPromise;
     }
 
-    async function runSerialPollingLoop(isReconnect = false) {
+    async function runSerialPollingLoop(isReconnect = false, loopSeq = null) {
       let extIdx = 0;
       let cycleCount = 0;
       let idleOffCycles = 0;
@@ -15083,23 +15307,43 @@
     async function findPermittedBleDevice(saved) {
       const inMem = appState.bleDevice || appState.lastBleDevice;
       if (inMem && (!saved || !saved.id || inMem.id === saved.id || (saved.name && inMem.name === saved.name))) {
+        passiveState.blePermissionGrantLost = false;
         return inMem;
       }
-      if (!('bluetooth' in navigator) || typeof navigator.bluetooth.getDevices !== 'function') return inMem || null;
+      if (!('bluetooth' in navigator) || typeof navigator.bluetooth.getDevices !== 'function') {
+        return inMem || null;
+      }
       try {
         const list = await navigator.bluetooth.getDevices();
-        if (!Array.isArray(list) || !list.length) return inMem || null;
+        passiveState.bleGetDevicesCount = Array.isArray(list) ? list.length : 0;
+        if (!Array.isArray(list) || !list.length) {
+          if (saved && saved.keepPaired !== false && !inMem) {
+            passiveState.blePermissionGrantLost = true;
+          }
+          return inMem || null;
+        }
+        passiveState.blePermissionGrantLost = false;
         if (saved && saved.id) {
           const byId = list.find(d => d.id === saved.id);
           if (byId) return byId;
         }
-        if (saved && saved.name) {
-          const targetLower = String(saved.name).toLowerCase();
-          const byName = list.find(d => d.name && String(d.name).toLowerCase() === targetLower);
+        const candidateNames = [
+          saved?.name,
+          ...(Array.isArray(saved?.knownNames) ? saved.knownNames : [])
+        ].filter(Boolean).map(n => String(n).toLowerCase().trim());
+        for (const nm of candidateNames) {
+          const byName = list.find(d => d.name && String(d.name).toLowerCase().trim() === nm);
           if (byName) return byName;
         }
+        for (const nm of candidateNames) {
+          if (nm.length < 3) continue;
+          const byPartial = list.find(d => d.name && (
+            String(d.name).toLowerCase().includes(nm) || nm.includes(String(d.name).toLowerCase())
+          ));
+          if (byPartial) return byPartial;
+        }
         if (list.length === 1) return list[0];
-        const byHint = list.find(d => d.name && /obd|elm|veepeak|vgate|v-link|vlink|carista|konnwei|foxwell|ios-vlink/i.test(d.name));
+        const byHint = list.find(d => d.name && /obd|elm|veepeak|vgate|v-link|vlink|carista|konnwei|foxwell|ios-vlink|anc[eu]l|fixd|nexas|bluedriver|bimmer|tonwon|lelink|icar|kw90|jdy|hc-08|bt05|spp|uart|feasycom|nordic/i.test(d.name));
         return byHint || inMem || null;
       } catch (_) {
         return inMem || null;
@@ -15115,15 +15359,21 @@
       if (appState.bleDevice && appState.bleDevice.gatt?.connected && appState.blePollingActive) {
         return true;
       }
-      if (passiveState.bleAutoRestoring || passiveState.bleReconnecting) return false;
+      if (passiveState.bleAutoRestoring || passiveState.bleReconnecting || passiveState.bleConnectInFlight) return false;
       passiveState.bleAutoRestoring = true;
       passiveState.lastAutoRestoreMs = Date.now();
       try {
         // Check browser-permitted BLE devices even if localStorage was empty so user never has to re-pair
         const dev = await findPermittedBleDevice(saved);
         if (!dev) {
+          updatePairedBleUi();
+          syncBlePersistenceDiagBanner();
           if (saved && reason === 'startup') {
-            logTerminal(`[BLE] Remembered adapter "${saved.name || 'OBD-II BLE'}" — tap Reconnect once if browser cleared BLE device cache.`, 'text-[#1473E6]');
+            if (window.location.protocol === 'file:') {
+              logTerminal(`[BLE] Opened via file:// — Chrome clears BT permissions when closing local files. Open http://localhost:8765 (Launch_PulseOBD.bat) or HTTPS GitHub Pages to stay paired permanently.`, 'text-[#B45309] font-semibold');
+            } else {
+              logTerminal(`[BLE] Chrome cleared Web Bluetooth permission cache for "${saved.name || 'OBD-II BLE'}" (getDevices() = 0). Enable chrome://flags/#enable-web-bluetooth-new-permissions-backend once so Chrome keeps it permanently!`, 'text-[#B45309] font-semibold');
+            }
           }
           renderConnectedBtDevicesUi();
           return false;
@@ -15538,6 +15788,7 @@
       }
       if (!appState.bleDevice) return;
       if (passiveState.bleReconnecting) return;
+      passiveState.bleLastReconnectProbeMs = Date.now();
 
       passiveState.bleReconnecting = true;
       passiveState.bleAbortReconnect = false;
@@ -15573,8 +15824,23 @@
         const targetDev = appState.bleDevice || await findPermittedBleDevice(loadPairedBleRecord());
         if (!targetDev) break;
         appState.bleDevice = targetDev;
+        const beaconFired = Boolean(passiveState.bleBeaconFired);
+        const nowProbeMs = Date.now();
+        const shouldSkipActiveProbe = Boolean(
+          passiveState.bleAdvWatching
+          && !beaconFired
+          && passiveState.bleLastReconnectProbeMs
+          && (nowProbeMs - passiveState.bleLastReconnectProbeMs) < 45000
+        );
+        if (shouldSkipActiveProbe) continue;
+        passiveState.bleBeaconFired = false;
+        passiveState.bleLastReconnectProbeMs = nowProbeMs;
+        if (beaconFired) {
+          await cancellableReconnectSleep(220);
+          if (passiveState.bleUserDisconnected || passiveState.bleAbortReconnect || appState.bleManualUnlock || !isBleAutoReconnectEnabled()) break;
+        }
         try {
-          await connectBleGattDevice(targetDev, { isReconnect: true, useWatchAdv: true });
+          await connectBleGattDevice(targetDev, { isReconnect: true, useWatchAdv: !passiveState.bleAdvWatching });
           passiveState.bleReconnecting = false;
           passiveState.bleReconnectAttempt = 0;
           return;
@@ -15591,6 +15857,7 @@
 
     async function connectWebBluetooth(opts = {}) {
       const forceNewPicker = Boolean(opts && opts.forceNewPicker);
+      let bleAlreadyPermittedDev = null;
       requestDriveWakeLock({ fromGesture: true, reason: 'ble-connect' });
       if (!('bluetooth' in navigator)) {
         logTerminal('[BLE] Web Bluetooth API requires Chrome on Android/Desktop or Bluefy browser on iOS.', 'text-[#B45309]');
@@ -15613,6 +15880,7 @@
         const saved = loadPairedBleRecord();
         const existingDev = await findPermittedBleDevice(saved);
         if (existingDev) {
+          bleAlreadyPermittedDev = existingDev;
           cancelPendingBleReconnect();
           passiveState.bleUserDisconnected = false;
           passiveState.bleAbortReconnect = false;
@@ -15639,10 +15907,32 @@
         passiveState.bleUserDisconnected = false;
         passiveState.bleAbortReconnect = false;
         logTerminal('[BLE] Opening Bluetooth selector to pair ELM327 BLE adapter (pair once — remembered automatically)...', 'text-[#1473E6]');
-        const dev = await navigator.bluetooth.requestDevice({
-          acceptAllDevices: true,
-          optionalServices: [0xfff0, 0xffe0, '0000fff0-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb', NORDIC_SVC]
-        });
+        if (!forceNewPicker && bleAlreadyPermittedDev) {
+          appState.bleDevice = bleAlreadyPermittedDev;
+          appState.lastBleDevice = bleAlreadyPermittedDev;
+          attachBleDisconnectListener(bleAlreadyPermittedDev);
+          updatePairedBleUi();
+          if (isBleAutoReconnectEnabled() && !passiveState.bleReconnecting) {
+            attemptBleAutoReconnect();
+          }
+          logTerminal(`[BLE] Adapter "${bleAlreadyPermittedDev.name || 'OBD-II BLE'}" stays paired (no re-pairing required) — turn ignition ON and PulseOBD will connect automatically.`, 'text-[#1473E6] font-semibold');
+          return;
+        }
+        const optSvcList = [0xfff0, 0xffe0, '0000fff0-0000-1000-8000-00805f9b34fb', '0000ffe0-0000-1000-8000-00805f9b34fb', NORDIC_SVC];
+        const filterName = opts && opts.filterSavedName ? String(opts.filterSavedName).trim() : '';
+        const reqOpts = filterName
+          ? {
+              filters: [
+                { name: filterName },
+                ...(filterName.length >= 3 ? [{ namePrefix: filterName.slice(0, 8) }] : [])
+              ],
+              optionalServices: optSvcList
+            }
+          : {
+              acceptAllDevices: true,
+              optionalServices: optSvcList
+            };
+        const dev = await navigator.bluetooth.requestDevice(reqOpts);
         if (appState.bleDevice && appState.bleDevice !== dev && appState.bleDevice.gatt) {
           appState.blePollingActive = false;
           await waitForBleCmdIdle(1000);
@@ -16418,6 +16708,7 @@
     renderAllChartsNow();
     syncSimTimer();
     updatePairedBleUi();
+    syncBlePersistenceDiagBanner();
 
     openDriveDb()
       .then(() => loadOfflineQueueFromDb())
@@ -16483,17 +16774,17 @@
       }
       if (!appState.bleManualUnlock && isBleAutoReconnectEnabled() && !isLiveObdTransportConnected() && nowMs >= (appState.bleYieldUntil || 0)) {
         // 1) Web Bluetooth (BLE) stay-paired & passive ignition beacon watchdog
-        if (!passiveState.bleUserDisconnected && !appState.blePollingActive) {
+        if (!passiveState.bleUserDisconnected && !appState.blePollingActive && !passiveState.bleConnectInFlight) {
           if (appState.bleDevice && !appState.bleDevice.gatt?.connected) {
-            if (!passiveState.bleAdvWatching) {
-              startBleIgnitionBeaconWatch(appState.bleDevice).catch(() => {});
-            }
-            if (!passiveState.bleReconnecting) {
+            if (!passiveState.bleReconnecting && !passiveState.bleAdvWatching) {
               attemptBleAutoReconnect();
+            } else if (!passiveState.bleAdvWatching) {
+              startBleIgnitionBeaconWatch(appState.bleDevice).catch(() => {});
             }
           } else if (!appState.bleDevice && !passiveState.bleReconnecting) {
             const savedBle = loadPairedBleRecord();
-            if (savedBle && savedBle.keepPaired && nowMs - (passiveState.lastAutoRestoreMs || 0) >= 8000) {
+            const restoreGapMs = passiveState.blePermissionGrantLost ? 25000 : 8000;
+            if (savedBle && savedBle.keepPaired && nowMs - (passiveState.lastAutoRestoreMs || 0) >= restoreGapMs) {
               autoRestorePairedBleDevice({ reason: 'watchdog' }).catch(() => {});
             }
           }
