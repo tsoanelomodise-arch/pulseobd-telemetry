@@ -873,6 +873,148 @@
     html.dark .setup-matrix th, html.dark .setup-matrix td {
       border-bottom-color: rgba(255, 255, 255, 0.10);
     }
+    .wizard-dialog {
+      width: min(740px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #E6E8EE;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    }
+    html.dark .wizard-dialog {
+      background: #17171B;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+    .wizard-progress-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: #ECEEF2;
+      overflow: hidden;
+    }
+    html.dark .wizard-progress-track {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .wizard-progress-fill {
+      height: 100%;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #1473E6, #10B981);
+      transition: width 220ms ease;
+    }
+    .wizard-option-card {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1.5px solid #E6E8EE;
+      background: #F9FAFB;
+      transition: border-color 140ms, background-color 140ms, box-shadow 140ms;
+    }
+    .wizard-option-card:hover {
+      border-color: #93C5FD;
+      background: #F4F6FC;
+    }
+    .wizard-option-card.selected {
+      border-color: #1473E6;
+      background: #EFF6FF;
+      box-shadow: 0 0 0 2px rgba(20, 115, 230, 0.16);
+    }
+    html.dark .wizard-option-card {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    html.dark .wizard-option-card:hover {
+      border-color: rgba(96, 165, 250, 0.6);
+      background: rgba(59, 130, 246, 0.10);
+    }
+    html.dark .wizard-option-card.selected {
+      border-color: #3B82F6;
+      background: rgba(59, 130, 246, 0.16);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+    .wizard-step-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #E6E8EE;
+      background: #F7F8FA;
+      color: #5A5F6A;
+      white-space: nowrap;
+    }
+    .wizard-step-chip.active {
+      background: #222222;
+      border-color: #222222;
+      color: #FFFFFF;
+    }
+    .wizard-step-chip.done {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+      color: #047857;
+    }
+    html.dark .wizard-step-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #94A3B8;
+    }
+    html.dark .wizard-step-chip.active {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #111111;
+    }
+    html.dark .wizard-step-chip.done {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6EE7B7;
+    }
+    .wizard-banner {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+    }
+    html.dark .wizard-banner {
+      background: rgba(59, 130, 246, 0.10);
+      border-color: rgba(96, 165, 250, 0.35);
+    }
+    .wizard-info-box {
+      background: #EFF6FF;
+      border: 1px solid #BFDBFE;
+      color: #1E3A8A;
+    }
+    html.dark .wizard-info-box {
+      background: rgba(59, 130, 246, 0.12);
+      border-color: rgba(96, 165, 250, 0.38);
+      color: #BFDBFE;
+    }
+    .wizard-danger-btn {
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: #B91C1C;
+    }
+    .wizard-danger-btn:hover {
+      background: #FEE2E2;
+    }
+    html.dark .wizard-danger-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #FCA5A5;
+    }
+    html.dark .wizard-danger-btn:hover {
+      background: rgba(239, 68, 68, 0.24);
+    }
+    .wizard-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.625rem;
+    }
+    @media (min-width: 640px) {
+      .wizard-summary-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
     /* Animations removed to minimize mobile compositor & battery overhead */
   </style>
 </head>
@@ -968,6 +1110,11 @@
             <span>Setup Guide</span>
           </button>
 
+          <button id="btn-driver-profile" type="button" onclick="openSetupWizard(0)" title="Launch Guided Car & OBD Setup Wizard or Manage Optional Driver Profile (Guest Mode always allowed)" class="h-8 text-xs px-2.5 rounded-lg bg-[#EFF6FF] hover:bg-[#DBEAFE] border border-[#BFDBFE] text-[#1473E6] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
+            <span id="driver-profile-dot" class="w-1.5 h-1.5 rounded-full bg-[#1473E6] shrink-0"></span>
+            <span id="driver-profile-label">Setup Wizard</span>
+          </button>
+
           <button onclick="switchTab('cloud')" class="hidden sm:flex h-8 text-xs px-3 acro-pill-primary items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
@@ -985,6 +1132,24 @@
       <!-- TAB 1: COCKPIT (LIVE DRIVE VIEW)                                    -->
       <!-- =================================================================== -->
       <section id="tab-cockpit" class="space-y-3.5">
+
+        <!-- Non-Blocking New User Onboarding & Optional Registration Banner -->
+        <div id="cockpit-welcome-wizard-banner" class="hidden rounded-xl wizard-banner px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 text-xs">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-[#1473E6] text-white font-mono-num font-bold text-[10px] uppercase tracking-wide">NEW USER SETUP WIZARD</span>
+              <strong class="text-sm text-[#222222]">Set up your car &amp; OBD-II adapter in 60 seconds</strong>
+            </div>
+            <p class="text-[#4A4E57] leading-snug">
+              Get guided step-by-step through adding your car, odometer, and Bluetooth/COM3 OBD adapter. <strong>Registration is completely optional</strong> — you can use every feature as a Guest right now.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="openSetupWizard(0)" class="px-3.5 py-1.5 acro-pill-primary text-xs whitespace-nowrap shadow-sm">Start Setup Wizard →</button>
+            <button type="button" onclick="openSetupWizard(0, { focusRegister: true })" class="px-3 py-1.5 acro-pill-secondary text-xs whitespace-nowrap">Register (Optional)</button>
+            <button type="button" onclick="dismissWelcomeWizardBanner()" title="Continue as Guest without registering" class="px-2.5 py-1.5 rounded-lg text-[#5A5F6A] hover:bg-[#ECEEF2] font-semibold text-xs whitespace-nowrap transition">Use as Guest ✕</button>
+          </div>
+        </div>
 
         <!-- Compact Truthfulness Status + Service Health Bar (no redundant hero/cards) -->
         <div class="flex flex-col lg:flex-row items-stretch lg:items-center gap-2">
@@ -3089,8 +3254,44 @@
       <div class="px-4 py-2.5 border-t border-[#ECEEF2] text-[11px] text-[#5A5F6A] flex flex-wrap items-center justify-between gap-2">
         <span id="setup-guide-feedback">Strictly Read-Only OBD-II Firewall is active across Android APK, Web Browser, and Windows Bridge.</span>
         <div class="flex items-center gap-1.5">
+          <button type="button" onclick="closeSetupGuideModal(); openSetupWizard(0)" class="px-3 py-1 rounded-lg bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-semibold text-[11px] hover:bg-[#DBEAFE] transition">Launch Guided Wizard</button>
           <button type="button" onclick="closeSetupGuideModal(); openPhoneInstallModal()" class="px-3 py-1 acro-pill-secondary text-[11px]">QR Codes &amp; APK Download</button>
           <button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth')" class="px-3 py-1 acro-pill-primary text-[11px]">Go to Bluetooth Tab</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5-Step Guided New User Car & OBD Setup Wizard (Optional Registration + Full Guest Access) -->
+  <div id="setup-wizard-modal" class="svc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-wizard-title" onclick="if(event.target===this) closeSetupWizard()">
+    <div class="wizard-dialog">
+      <div class="px-4 py-3 border-b border-[#ECEEF2] space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h4 id="setup-wizard-title" class="text-sm sm:text-base font-bold text-[#222222]">PulseOBD Guided Setup Wizard</h4>
+              <span id="wizard-account-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold">GUEST MODE</span>
+            </div>
+            <p id="setup-wizard-subtitle" class="text-[11px] text-[#5A5F6A] mt-0.5">Set up your car and OBD-II adapter step by step — registration is completely optional.</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="skipSetupWizardAsGuest()" class="px-2.5 py-1 rounded-lg acro-pill-secondary text-[11px] font-semibold whitespace-nowrap">Skip · Use as Guest</button>
+            <button type="button" onclick="closeSetupWizard()" aria-label="Close setup wizard" class="px-2 py-1 rounded-lg acro-pill-secondary text-xs font-semibold">✕</button>
+          </div>
+        </div>
+        <div class="wizard-progress-track">
+          <div id="wizard-progress-fill" class="wizard-progress-fill" style="width: 20%"></div>
+        </div>
+        <div id="wizard-step-chips" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="wizard-step-body" class="p-4 space-y-3 text-xs"></div>
+
+      <div class="px-4 py-3 border-t border-[#ECEEF2] flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="wizard-footer-note" class="text-[11px] text-[#5A5F6A]">No account required · All data stays on your device unless you enable Cloud Sync.</span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-wizard-prev" onclick="wizardPrevStep()" class="px-3 py-1.5 acro-pill-secondary text-xs whitespace-nowrap">← Back</button>
+          <button type="button" id="btn-wizard-next" onclick="wizardNextStep()" class="px-4 py-1.5 acro-pill-primary text-xs whitespace-nowrap shadow-sm">Next →</button>
         </div>
       </div>
     </div>
@@ -11172,6 +11373,74 @@
       }
     }
 
+    const EMBEDDED_SEED_SERVICE_DOCS = {
+      AAVZZZ6RZHU112564: {
+        version: 1,
+        vin: 'AAVZZZ6RZHU112564',
+        vehicleLabel: 'VW Polo 1.2L TSI (R4 1.2l TFS)',
+        updatedAt: '2026-12-13T20:13:00+02:00',
+        latestOdometerKm: null,
+        records: [
+          {
+            id: 'svc_2026-12-13_gearbox_mountings',
+            vin: 'AAVZZZ6RZHU112564',
+            category: 'custom_repair',
+            categoryLabel: 'Repair / Follow-Up',
+            title: 'Front & Rear Gearbox Mountings Replaced',
+            serviceDate: '2026-12-13',
+            createdAt: '2026-12-13T20:13:00+02:00',
+            updatedAt: '2026-12-13T20:13:00+02:00',
+            odometerKm: null,
+            nextDueKm: null,
+            nextDueDate: '',
+            partsSpec: 'Front & Rear Gearbox / Transmission Mountings (VW Polo 1.2L TSI EA211 — transmission mount & lower torque pendulum mount)',
+            workshop: '',
+            cost: '',
+            notes: 'Replaced both Front and Rear gearbox mountings to eliminate drivetrain play and vibration during shifts and acceleration. Edit this record anytime to attach your receipt/photo, cost (R), workshop name, or exact odometer reading.',
+            attachments: []
+          },
+          {
+            id: 'svc_2026-11-16_baseline_obd',
+            vin: 'AAVZZZ6RZHU112564',
+            category: 'inspection_baseline',
+            categoryLabel: 'Pre-Service OBD-II Inspection',
+            title: 'Baseline Read-Only OBD-II Pre-Service Check',
+            serviceDate: '2026-11-16',
+            createdAt: '2026-11-16T17:14:08.0506401+02:00',
+            updatedAt: '2026-11-16T17:14:08.0506401+02:00',
+            odometerKm: null,
+            nextDueKm: null,
+            nextDueDate: '',
+            partsSpec: 'ECU 04E906027LH (SW 3997) · HW 04E907309AF H24 · Engine R4 1.2l TFS',
+            workshop: 'PulseOBD Read-Only Capture (COM3)',
+            cost: '',
+            notes: 'Baseline from 16:43 & 17:10 captures: 0 DTCs (MIL OFF), 18/18 Mode 06 tests pass, IGNCNTR 15,312, OBDCOND 5,134, O2 heater 324/332 mOhm, EWMA misfires 4/3/5/5, Catalyst B1 Incomplete, fuel 6.3%-8.2%. Enter cluster odometer km before scheduling next service.',
+            obdSnapshot: {
+              capturedAt: '2026-11-16T17:10:07+02:00',
+              source: 'COM3 · ELM327 v2.1 (Follow-up + Mode 06/UDS)',
+              rpm: 771,
+              coolantC: 87,
+              voltV: 13.499,
+              fuelPct: 6.3,
+              stftPct: -2.34,
+              ltftPct: 1.56,
+              dtcCount: 0,
+              milOn: false,
+              ignCntr: 15312,
+              obdCond: 5134,
+              distSinceClearKm: 65535,
+              warmupsSinceClear: 255,
+              misfireEwmaMax: 5,
+              o2HeaterB1S1Mohm: 324,
+              o2HeaterB1S2Mohm: 332,
+              catReadiness: 'Incomplete',
+              healthScore: 91
+            }
+          }
+        ]
+      }
+    };
+
     async function loadServiceLogsFromProjectSources() {
       const vehicles = await getAllStoredVehicles();
       const vinSet = new Set(vehicles.map(v => v.vin).filter(Boolean));
@@ -11199,6 +11468,9 @@
             const res = await fetch(`${getBridgeBaseUrl()}/api/service-log?vin=${encodeURIComponent(vin)}`, { cache: 'no-store' });
             if (res.ok) extDoc = await res.json();
           } catch (_) {}
+        }
+        if (!extDoc && EMBEDDED_SEED_SERVICE_DOCS[vin]) {
+          extDoc = EMBEDDED_SEED_SERVICE_DOCS[vin];
         }
         if (extDoc) await ingestExternalServiceDoc(vin, extDoc);
       }
@@ -17370,9 +17642,926 @@
       if (modal) modal.classList.add('hidden');
     }
 
+    // -------------------------------------------------------------------------
+    // 10F. NEW USER CAR & OBD SETUP WIZARD + OPTIONAL REGISTRATION (GUEST FIRST)
+    // -------------------------------------------------------------------------
+    const USER_PROFILE_KEY = 'pulseobd_user_profile_v1';
+    const ONBOARDING_STATE_KEY = 'pulseobd_onboarding_v1';
+    const WIZARD_STEPS = [
+      { id: 'account', short: '1. Account', title: 'Welcome & Optional Account' },
+      { id: 'car', short: '2. Your Car', title: 'Set Up Your Car & Odometer' },
+      { id: 'adapter', short: '3. OBD Adapter', title: 'Choose Your Device & OBD-II Adapter' },
+      { id: 'pair', short: '4. Plug & Pair', title: 'Plug In & Connect Your OBD-II' },
+      { id: 'done', short: '5. Ready', title: 'You Are Ready to Drive' }
+    ];
+
+    const _wizardState = {
+      step: 0,
+      accountChoice: 'guest',
+      vehicleMode: 'existing',
+      selectedVin: '',
+      draftName: '',
+      draftEmail: '',
+      draftCurrency: 'R',
+      draftUnit: 'km',
+      draftCarLabel: '',
+      draftCarEngine: '',
+      draftCarVin: '',
+      draftCarOdo: '',
+      adapterMode: '',
+      feedbackMsg: '',
+      feedbackTone: 'info'
+    };
+
+    function loadUserProfile() {
+      try {
+        const raw = localStorage.getItem(USER_PROFILE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              mode: parsed.mode === 'registered' && String(parsed.name || '').trim() ? 'registered' : 'guest',
+              name: String(parsed.name || '').trim(),
+              email: String(parsed.email || '').trim(),
+              currency: String(parsed.currency || 'R').trim() || 'R',
+              distanceUnit: parsed.distanceUnit === 'mi' ? 'mi' : 'km',
+              registeredAt: String(parsed.registeredAt || ''),
+              updatedAt: String(parsed.updatedAt || '')
+            };
+          }
+        }
+      } catch (_) {}
+      return { mode: 'guest', name: '', email: '', currency: 'R', distanceUnit: 'km', registeredAt: '', updatedAt: '' };
+    }
+
+    function saveUserProfile(profile) {
+      const clean = {
+        mode: profile && profile.mode === 'registered' && String(profile.name || '').trim() ? 'registered' : 'guest',
+        name: String(profile?.name || '').trim().slice(0, 64),
+        email: String(profile?.email || '').trim().slice(0, 96),
+        currency: ['R', '$', '€', '£'].includes(profile?.currency) ? profile.currency : 'R',
+        distanceUnit: profile?.distanceUnit === 'mi' ? 'mi' : 'km',
+        registeredAt: String(profile?.registeredAt || (profile?.mode === 'registered' ? new Date().toISOString() : '')),
+        updatedAt: new Date().toISOString()
+      };
+      try { localStorage.setItem(USER_PROFILE_KEY, JSON.stringify(clean)); } catch (_) {}
+      updateDriverProfileUi();
+      return clean;
+    }
+
+    function loadOnboardingState() {
+      try {
+        const raw = localStorage.getItem(ONBOARDING_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            return {
+              completed: Boolean(parsed.completed),
+              dismissed: Boolean(parsed.dismissed),
+              adapterMode: String(parsed.adapterMode || ''),
+              completedAt: String(parsed.completedAt || ''),
+              lastStep: Number(parsed.lastStep || 0)
+            };
+          }
+        }
+      } catch (_) {}
+      return { completed: false, dismissed: false, adapterMode: '', completedAt: '', lastStep: 0 };
+    }
+
+    function saveOnboardingState(patch) {
+      const cur = loadOnboardingState();
+      const next = { ...cur, ...patch };
+      try { localStorage.setItem(ONBOARDING_STATE_KEY, JSON.stringify(next)); } catch (_) {}
+      updateDriverProfileUi();
+      return next;
+    }
+
+    function getRecommendedWizardAdapterMode() {
+      const plat = detectSetupPlatformInfo();
+      if (plat.tab === 'mobile_apk') return 'android_classic';
+      if (plat.tab === 'web_bridge') return 'windows_pc';
+      if (plat.tab === 'mobile_pwa') return 'mobile_ble';
+      return 'windows_pc';
+    }
+
+    function getWizardAdapterLabel(mode) {
+      if (mode === 'android_classic') return 'Android Phone + Classic OBDII / ELM327 (Native APK)';
+      if (mode === 'mobile_ble') return 'Phone / Laptop + Bluetooth LE (BLE 4.0/5.0)';
+      if (mode === 'windows_pc') return 'Windows Laptop + Classic OBDII (COM3 / Local Bridge)';
+      return 'Explore First · Connect OBD-II Adapter Later';
+    }
+
+    function updateDriverProfileUi() {
+      const profile = loadUserProfile();
+      const ob = loadOnboardingState();
+      const dotEl = document.getElementById('driver-profile-dot');
+      const labelEl = document.getElementById('driver-profile-label');
+      const btnEl = document.getElementById('btn-driver-profile');
+      const bannerEl = document.getElementById('cockpit-welcome-wizard-banner');
+      const modalPill = document.getElementById('wizard-account-pill');
+
+      const isRegistered = profile.mode === 'registered' && Boolean(profile.name);
+      if (labelEl) {
+        if (isRegistered) {
+          const shortName = profile.name.length > 16 ? profile.name.slice(0, 15) + '…' : profile.name;
+          labelEl.textContent = shortName;
+        } else if (ob.completed || ob.dismissed) {
+          labelEl.textContent = 'Guest · Wizard';
+        } else {
+          labelEl.textContent = 'Setup Wizard';
+        }
+      }
+      if (dotEl) {
+        dotEl.className = isRegistered
+          ? 'w-1.5 h-1.5 rounded-full bg-[#10B981] shrink-0'
+          : 'w-1.5 h-1.5 rounded-full bg-[#1473E6] shrink-0';
+      }
+      if (btnEl) {
+        btnEl.title = isRegistered
+          ? `Signed in locally as ${profile.name} (${profile.currency}, ${profile.distanceUnit}) — Click to re-open Car & OBD Setup Wizard or switch to Guest Mode`
+          : 'Guest Mode active (full app access) — Click to launch Guided Car & OBD Setup Wizard or optionally register a Driver Profile';
+      }
+      if (modalPill) {
+        if (isRegistered) {
+          modalPill.textContent = `DRIVER · ${profile.name.toUpperCase().slice(0, 18)}`;
+          modalPill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold';
+        } else {
+          modalPill.textContent = 'GUEST MODE · NO SIGN-UP NEEDED';
+          modalPill.className = 'text-[11px] px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold';
+        }
+      }
+      if (bannerEl) {
+        const showBanner = !ob.completed && !ob.dismissed;
+        bannerEl.classList.toggle('hidden', !showBanner);
+      }
+    }
+
+    function initOnboardingWizardUi() {
+      updateDriverProfileUi();
+      try {
+        const params = new URLSearchParams(window.location.search || '');
+        if (params.get('wizard') === '1' || params.get('setup') === '1') {
+          openSetupWizard(0);
+        }
+      } catch (_) {}
+    }
+
+    function setWizardFeedback(msg, tone = 'info') {
+      _wizardState.feedbackMsg = String(msg || '');
+      _wizardState.feedbackTone = tone || 'info';
+    }
+
+    function syncWizardDraftsFromDom() {
+      const elName = document.getElementById('wiz-reg-name');
+      const elEmail = document.getElementById('wiz-reg-email');
+      const elCur = document.getElementById('wiz-reg-currency');
+      const elUnit = document.getElementById('wiz-reg-unit');
+      if (elName) _wizardState.draftName = elName.value;
+      if (elEmail) _wizardState.draftEmail = elEmail.value;
+      if (elCur) _wizardState.draftCurrency = elCur.value;
+      if (elUnit) _wizardState.draftUnit = elUnit.value;
+
+      const elVehSel = document.getElementById('wiz-existing-vin');
+      const elExistOdo = document.getElementById('wiz-existing-odo');
+      const elCarLabel = document.getElementById('wiz-new-car-label');
+      const elCarEng = document.getElementById('wiz-new-car-engine');
+      const elCarVin = document.getElementById('wiz-new-car-vin');
+      const elCarOdo = document.getElementById('wiz-new-car-odo');
+      if (elVehSel) _wizardState.selectedVin = elVehSel.value;
+      if (elExistOdo) _wizardState.draftCarOdo = elExistOdo.value;
+      if (elCarLabel) _wizardState.draftCarLabel = elCarLabel.value;
+      if (elCarEng) _wizardState.draftCarEngine = elCarEng.value;
+      if (elCarVin) _wizardState.draftCarVin = elCarVin.value;
+      if (elCarOdo) _wizardState.draftCarOdo = elCarOdo.value;
+    }
+
+    async function openSetupWizard(stepIndex = 0, opts = {}) {
+      const modal = document.getElementById('setup-wizard-modal');
+      if (!modal) return;
+      const profile = loadUserProfile();
+      const ob = loadOnboardingState();
+      const activeVin = getActiveVin();
+      _wizardState.step = Math.max(0, Math.min(WIZARD_STEPS.length - 1, Number(stepIndex) || 0));
+      _wizardState.accountChoice = opts.focusRegister ? 'register' : (profile.mode === 'registered' ? 'register' : 'guest');
+      _wizardState.draftName = profile.name || '';
+      _wizardState.draftEmail = profile.email || '';
+      _wizardState.draftCurrency = profile.currency || 'R';
+      _wizardState.draftUnit = profile.distanceUnit || 'km';
+      _wizardState.selectedVin = activeVin;
+      _wizardState.vehicleMode = 'existing';
+      _wizardState.adapterMode = ob.adapterMode || getRecommendedWizardAdapterMode();
+      _wizardState.feedbackMsg = '';
+      _wizardState.feedbackTone = 'info';
+
+      let knownOdo = serviceState.latestOdometerByVin[activeVin];
+      if ((knownOdo === null || knownOdo === undefined) && typeof getServiceMetaForVin === 'function') {
+        try {
+          const meta = await getServiceMetaForVin(activeVin);
+          if (meta && meta.latestOdometerKm !== null && meta.latestOdometerKm !== undefined) {
+            knownOdo = meta.latestOdometerKm;
+            serviceState.latestOdometerByVin[activeVin] = knownOdo;
+          }
+        } catch (_) {}
+      }
+      _wizardState.draftCarOdo = (knownOdo !== null && knownOdo !== undefined && !Number.isNaN(Number(knownOdo))) ? String(Math.round(Number(knownOdo))) : '';
+
+      updateDriverProfileUi();
+      renderSetupWizardStep();
+      modal.classList.remove('hidden');
+      if (opts.focusRegister && _wizardState.step === 0) {
+        setTimeout(() => {
+          const inp = document.getElementById('wiz-reg-name');
+          if (inp) inp.focus();
+        }, 40);
+      }
+    }
+
+    function closeSetupWizard() {
+      const modal = document.getElementById('setup-wizard-modal');
+      if (modal) modal.classList.add('hidden');
+      updateDriverProfileUi();
+    }
+
+    function dismissWelcomeWizardBanner() {
+      saveOnboardingState({ dismissed: true });
+    }
+
+    function skipSetupWizardAsGuest() {
+      const cur = loadUserProfile();
+      if (cur.mode !== 'registered') {
+        saveUserProfile({ ...cur, mode: 'guest' });
+      }
+      saveOnboardingState({ dismissed: true });
+      closeSetupWizard();
+    }
+
+    function wizardSelectAccountChoice(choice) {
+      syncWizardDraftsFromDom();
+      _wizardState.accountChoice = choice === 'register' ? 'register' : 'guest';
+      setWizardFeedback('', 'info');
+      renderSetupWizardStep();
+      if (_wizardState.accountChoice === 'register') {
+        setTimeout(() => {
+          const inp = document.getElementById('wiz-reg-name');
+          if (inp) inp.focus();
+        }, 30);
+      }
+    }
+
+    function wizardSaveOptionalRegistration({ silent = false } = {}) {
+      syncWizardDraftsFromDom();
+      const name = String(_wizardState.draftName || '').trim();
+      const email = String(_wizardState.draftEmail || '').trim();
+      if (!name) {
+        setWizardFeedback('Enter your name to register a local Driver Profile — or select Guest Mode above to continue without registering.', 'warn');
+        renderSetupWizardStep();
+        return false;
+      }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setWizardFeedback('That email address looks incomplete. You can fix it or leave Email blank.', 'warn');
+        renderSetupWizardStep();
+        return false;
+      }
+      const prev = loadUserProfile();
+      saveUserProfile({
+        mode: 'registered',
+        name,
+        email,
+        currency: _wizardState.draftCurrency || 'R',
+        distanceUnit: _wizardState.draftUnit || 'km',
+        registeredAt: prev.registeredAt || new Date().toISOString()
+      });
+      if (!silent) {
+        setWizardFeedback(`Driver Profile saved locally for ${name}. You can edit it or switch to Guest Mode anytime.`, 'ok');
+        renderSetupWizardStep();
+      }
+      return true;
+    }
+
+    function wizardSwitchToGuest() {
+      syncWizardDraftsFromDom();
+      const cur = loadUserProfile();
+      saveUserProfile({
+        mode: 'guest',
+        name: '',
+        email: '',
+        currency: cur.currency || 'R',
+        distanceUnit: cur.distanceUnit || 'km',
+        registeredAt: ''
+      });
+      _wizardState.accountChoice = 'guest';
+      _wizardState.draftName = '';
+      _wizardState.draftEmail = '';
+      setWizardFeedback('Switched to Guest Mode. All your vehicles, service records, and mileage data remain intact.', 'ok');
+      renderSetupWizardStep();
+    }
+
+    async function wizardSelectVehicleMode(mode) {
+      syncWizardDraftsFromDom();
+      _wizardState.vehicleMode = mode === 'new' ? 'new' : 'existing';
+      if (_wizardState.vehicleMode === 'existing') {
+        const vin = _wizardState.selectedVin || getActiveVin();
+        let knownOdo = serviceState.latestOdometerByVin[vin];
+        if ((knownOdo === null || knownOdo === undefined) && typeof getServiceMetaForVin === 'function') {
+          try {
+            const meta = await getServiceMetaForVin(vin);
+            if (meta && meta.latestOdometerKm !== null && meta.latestOdometerKm !== undefined) knownOdo = meta.latestOdometerKm;
+          } catch (_) {}
+        }
+        _wizardState.draftCarOdo = (knownOdo !== null && knownOdo !== undefined) ? String(Math.round(Number(knownOdo))) : '';
+      } else {
+        _wizardState.draftCarOdo = '';
+      }
+      setWizardFeedback('', 'info');
+      renderSetupWizardStep();
+    }
+
+    async function wizardOnExistingVehicleChange(vin) {
+      _wizardState.selectedVin = vin || getActiveVin();
+      let knownOdo = serviceState.latestOdometerByVin[_wizardState.selectedVin];
+      if ((knownOdo === null || knownOdo === undefined) && typeof getServiceMetaForVin === 'function') {
+        try {
+          const meta = await getServiceMetaForVin(_wizardState.selectedVin);
+          if (meta && meta.latestOdometerKm !== null && meta.latestOdometerKm !== undefined) knownOdo = meta.latestOdometerKm;
+        } catch (_) {}
+      }
+      _wizardState.draftCarOdo = (knownOdo !== null && knownOdo !== undefined) ? String(Math.round(Number(knownOdo))) : '';
+      const odoInput = document.getElementById('wiz-existing-odo');
+      if (odoInput) odoInput.value = _wizardState.draftCarOdo;
+    }
+
+    async function wizardApplyCarStep({ quietSuccess = false } = {}) {
+      syncWizardDraftsFromDom();
+      let targetVin = getActiveVin();
+      const rawOdo = String(_wizardState.draftCarOdo || '').trim();
+      const parsedOdo = rawOdo !== '' ? Math.round(Number(rawOdo)) : null;
+      if (rawOdo !== '' && (Number.isNaN(parsedOdo) || parsedOdo < 0 || parsedOdo > 2000000)) {
+        setWizardFeedback('Please enter a valid odometer reading in km (or leave it blank for now).', 'warn');
+        renderSetupWizardStep();
+        return false;
+      }
+
+      if (_wizardState.vehicleMode === 'new') {
+        const label = String(_wizardState.draftCarLabel || '').trim();
+        const engine = String(_wizardState.draftCarEngine || '').trim();
+        const rawVin = String(_wizardState.draftCarVin || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (!label) {
+          setWizardFeedback('Enter your car Make & Model (e.g. VW Golf 1.4 TSI or Toyota Corolla), or switch to "Use Existing Vehicle".', 'warn');
+          renderSetupWizardStep();
+          return false;
+        }
+        if (rawVin && rawVin.length < 6) {
+          setWizardFeedback('VIN should be at least 6 characters (17 characters standard), or leave VIN blank to auto-read from OBD-II later.', 'warn');
+          renderSetupWizardStep();
+          return false;
+        }
+        const slug = label.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8) || 'VEHICLE';
+        const autoPlaceholderVin = 'MYCAR' + slug + Date.now().toString(36).slice(-4).toUpperCase();
+        targetVin = rawVin || autoPlaceholderVin.slice(0, 17);
+        registerOrSwitchVehicle({
+          vin: targetVin,
+          label,
+          engine: engine || 'OBD-II Vehicle'
+        }, { activate: true, refreshUi: true, persistProfile: true, quiet: true });
+        _wizardState.selectedVin = targetVin;
+        _wizardState.vehicleMode = 'existing';
+        _wizardState.draftCarLabel = '';
+        _wizardState.draftCarEngine = '';
+        _wizardState.draftCarVin = '';
+      } else {
+        targetVin = _wizardState.selectedVin || getActiveVin();
+        const existingVeh = appState.vehicleRegistry[targetVin] || (targetVin === DEFAULT_VEHICLE_PROFILE.vin ? DEFAULT_VEHICLE_PROFILE : { vin: targetVin });
+        registerOrSwitchVehicle(existingVeh, { activate: true, refreshUi: true, persistProfile: false, quiet: true });
+      }
+
+      if (parsedOdo !== null && typeof appendMileageEntryForVin === 'function') {
+        await appendMileageEntryForVin(targetVin, {
+          date: typeof todayIsoDate === 'function' ? todayIsoDate() : new Date().toISOString().slice(0, 10),
+          odometerKm: parsedOdo,
+          tripType: 'Wizard Setup Baseline',
+          source: 'wizard',
+          notes: 'Initial odometer saved from Guided Setup Wizard'
+        }, { setAsLatest: true, resetLiveTrip: true });
+        if (typeof persistServiceLogToProjectFolder === 'function') {
+          persistServiceLogToProjectFolder(targetVin, { quiet: true }).catch(() => {});
+        }
+      }
+      if (typeof refreshGraphsMileageUi === 'function') refreshGraphsMileageUi();
+      if (typeof refreshServiceTab === 'function' && appState.activeTab === 'service') refreshServiceTab();
+      if (!quietSuccess) {
+        const vehObj = appState.vehicleRegistry[targetVin] || appState.activeVehicle || { label: targetVin };
+        setWizardFeedback(`Active vehicle saved: ${vehObj.label || targetVin}${parsedOdo !== null ? ` · ${parsedOdo.toLocaleString()} km` : ''}.`, 'ok');
+      }
+      return true;
+    }
+
+    function wizardSelectAdapterMode(mode) {
+      _wizardState.adapterMode = mode;
+      saveOnboardingState({ adapterMode: mode });
+      setWizardFeedback('', 'info');
+      renderSetupWizardStep();
+    }
+
+    function wizardGoToStep(idx) {
+      syncWizardDraftsFromDom();
+      _wizardState.step = Math.max(0, Math.min(WIZARD_STEPS.length - 1, Number(idx) || 0));
+      setWizardFeedback('', 'info');
+      saveOnboardingState({ lastStep: _wizardState.step });
+      renderSetupWizardStep();
+    }
+
+    function wizardPrevStep() {
+      syncWizardDraftsFromDom();
+      if (_wizardState.step > 0) {
+        _wizardState.step -= 1;
+        setWizardFeedback('', 'info');
+        renderSetupWizardStep();
+      }
+    }
+
+    async function wizardNextStep() {
+      syncWizardDraftsFromDom();
+      setWizardFeedback('', 'info');
+
+      if (_wizardState.step === 0) {
+        const curProfile = loadUserProfile();
+        if (_wizardState.accountChoice === 'register') {
+          if (String(_wizardState.draftName || '').trim()) {
+            const ok = wizardSaveOptionalRegistration({ silent: true });
+            if (!ok) return;
+          } else if (curProfile.mode !== 'registered') {
+            // Do not trap user — gently guide them or let them use Guest Mode
+            setWizardFeedback('Enter your name to register, or click "Continue as Guest (No Registration)" to skip account creation.', 'warn');
+            renderSetupWizardStep();
+            return;
+          }
+        } else {
+          // Guest mode selected — keep full app access with zero registration required
+          if (curProfile.mode !== 'registered') {
+            saveUserProfile({ ...curProfile, mode: 'guest' });
+          }
+        }
+        _wizardState.step = 1;
+        saveOnboardingState({ lastStep: 1 });
+        renderSetupWizardStep();
+        return;
+      }
+
+      if (_wizardState.step === 1) {
+        const ok = await wizardApplyCarStep({ quietSuccess: true });
+        if (!ok) return;
+        _wizardState.step = 2;
+        saveOnboardingState({ lastStep: 2 });
+        renderSetupWizardStep();
+        return;
+      }
+
+      if (_wizardState.step === 2) {
+        saveOnboardingState({ adapterMode: _wizardState.adapterMode || getRecommendedWizardAdapterMode(), lastStep: 3 });
+        _wizardState.step = 3;
+        renderSetupWizardStep();
+        return;
+      }
+
+      if (_wizardState.step === 3) {
+        _wizardState.step = 4;
+        saveOnboardingState({ lastStep: 4 });
+        renderSetupWizardStep();
+        return;
+      }
+
+      completeSetupWizard('cockpit');
+    }
+
+    function completeSetupWizard(destTab = 'cockpit') {
+      saveOnboardingState({
+        completed: true,
+        dismissed: true,
+        adapterMode: _wizardState.adapterMode || getRecommendedWizardAdapterMode(),
+        completedAt: new Date().toISOString(),
+        lastStep: 4
+      });
+      closeSetupWizard();
+      if (destTab && typeof switchTab === 'function') {
+        switchTab(destTab);
+      }
+      if (typeof refreshServiceTab === 'function' && destTab === 'service') {
+        refreshServiceTab();
+      }
+    }
+
+    function renderSetupWizardStep() {
+      const bodyEl = document.getElementById('wizard-step-body');
+      const chipsEl = document.getElementById('wizard-step-chips');
+      const progEl = document.getElementById('wizard-progress-fill');
+      const btnPrev = document.getElementById('btn-wizard-prev');
+      const btnNext = document.getElementById('btn-wizard-next');
+      const footerNote = document.getElementById('wizard-footer-note');
+      if (!bodyEl) return;
+
+      const step = _wizardState.step;
+      const profile = loadUserProfile();
+      const isRegistered = profile.mode === 'registered' && Boolean(profile.name);
+      const pct = Math.round(((step + 1) / WIZARD_STEPS.length) * 100);
+      if (progEl) progEl.style.width = `${pct}%`;
+
+      if (chipsEl) {
+        chipsEl.innerHTML = WIZARD_STEPS.map((s, i) => {
+          const cls = i === step ? 'wizard-step-chip active' : (i < step ? 'wizard-step-chip done' : 'wizard-step-chip');
+          const prefix = i < step ? '✓ ' : '';
+          return `<button type="button" onclick="wizardGoToStep(${i})" class="${cls}">${prefix}${escapeHtml(s.short)}</button>`;
+        }).join('');
+      }
+
+      if (btnPrev) {
+        btnPrev.classList.toggle('hidden', step === 0);
+      }
+      if (btnNext) {
+        if (step === 0) {
+          btnNext.textContent = _wizardState.accountChoice === 'register'
+            ? (isRegistered ? 'Save & Set Up Car →' : 'Register & Continue →')
+            : 'Continue as Guest →';
+        } else if (step === 1) {
+          btnNext.textContent = 'Save Car & Continue →';
+        } else if (step === 2) {
+          btnNext.textContent = 'Show Pairing Steps →';
+        } else if (step === 3) {
+          btnNext.textContent = 'Continue to Summary →';
+        } else {
+          btnNext.textContent = 'Finish Setup ✓';
+        }
+      }
+
+      const feedbackBanner = _wizardState.feedbackMsg
+        ? `<div id="wizard-step-feedback" class="rounded-xl px-3 py-2 text-[11px] font-medium border ${
+            _wizardState.feedbackTone === 'ok'
+              ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#047857]'
+              : (_wizardState.feedbackTone === 'warn'
+                  ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]'
+                  : 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E3A8A]')
+          }">${escapeHtml(_wizardState.feedbackMsg)}</div>`
+        : '';
+
+      if (step === 0) {
+        if (footerNote) footerNote.textContent = 'Registration is 100% optional — Guest Mode unlocks every PulseOBD feature immediately.';
+        const regSelected = _wizardState.accountChoice === 'register';
+        bodyEl.innerHTML = `
+          ${feedbackBanner}
+          <div class="rounded-xl p-3 wizard-info-box">
+            <div class="font-bold text-xs">Welcome to PulseOBD Telemetry Studio</div>
+            <p class="text-[11px] mt-0.5 leading-relaxed">
+              This quick 60-second wizard helps you set up your car, odometer, and OBD-II Bluetooth adapter.
+              <strong>You do NOT need to register</strong> — you can use the full app as a Guest, or create an optional local Driver Profile stored only on your device.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="wiz-choice-guest" onclick="wizardSelectAccountChoice('guest')" class="wizard-option-card ${!regSelected ? 'selected' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-[#222222]">Continue as Guest</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-bold">NO SIGN-UP</span>
+              </div>
+              <p class="text-[11px] text-[#5A5F6A] mt-1 leading-relaxed">
+                Start right away with full access to live OBD-II gauges, DTC fault scanning, Service History, Mileage Tracker, and DIY Manuals.
+              </p>
+            </button>
+
+            <button type="button" id="wiz-choice-register" onclick="wizardSelectAccountChoice('register')" class="wizard-option-card ${regSelected ? 'selected' : ''}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-[#222222]">${isRegistered ? 'Manage Driver Profile' : 'Register Driver Profile'}</span>
+                <span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] text-[10px] font-bold">OPTIONAL</span>
+              </div>
+              <p class="text-[11px] text-[#5A5F6A] mt-1 leading-relaxed">
+                Save your name, optional email, currency (${escapeHtml(_wizardState.draftCurrency)}), and units locally for personalized garage headers and exports.
+              </p>
+            </button>
+          </div>
+
+          ${regSelected ? `
+            <div id="wiz-register-panel" class="acro-well rounded-xl p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-[#222222]">Optional Local Driver Registration</div>
+                  <div class="text-[11px] text-[#5A5F6A]">Stored privately on your device (<span class="font-mono-num">localStorage</span>) — never sent to third parties.</div>
+                </div>
+                ${isRegistered ? `<button type="button" id="btn-wiz-switch-guest" onclick="wizardSwitchToGuest()" class="px-2.5 py-1 rounded-lg wizard-danger-btn font-semibold text-[11px] transition">Switch Back to Guest Mode</button>` : ''}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="wiz-reg-name" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Driver Name *</label>
+                  <input id="wiz-reg-name" type="text" value="${escapeHtml(_wizardState.draftName)}" placeholder="e.g. Tsoanelo Modise" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div>
+                  <label for="wiz-reg-email" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Email Address (Optional)</label>
+                  <input id="wiz-reg-email" type="email" value="${escapeHtml(_wizardState.draftEmail)}" placeholder="e.g. driver@example.com" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div>
+                  <label for="wiz-reg-currency" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Service Cost Currency</label>
+                  <select id="wiz-reg-currency" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-semibold text-[#222222] focus:outline-none focus:border-[#222222]">
+                    <option value="R" ${_wizardState.draftCurrency === 'R' ? 'selected' : ''}>R — South African Rand (ZAR)</option>
+                    <option value="$" ${_wizardState.draftCurrency === '$' ? 'selected' : ''}>$ — US Dollar (USD)</option>
+                    <option value="€" ${_wizardState.draftCurrency === '€' ? 'selected' : ''}>€ — Euro (EUR)</option>
+                    <option value="£" ${_wizardState.draftCurrency === '£' ? 'selected' : ''}>£ — British Pound (GBP)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="wiz-reg-unit" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Distance Unit</label>
+                  <select id="wiz-reg-unit" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-semibold text-[#222222] focus:outline-none focus:border-[#222222]">
+                    <option value="km" ${_wizardState.draftUnit !== 'mi' ? 'selected' : ''}>Kilometres (km)</option>
+                    <option value="mi" ${_wizardState.draftUnit === 'mi' ? 'selected' : ''}>Miles (mi)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span class="text-[11px] text-[#5A5F6A]">You can also leave this blank and continue in Guest Mode anytime.</span>
+                <button type="button" id="btn-wiz-save-reg" onclick="wizardSaveOptionalRegistration()" class="px-3 py-1.5 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold text-[11px] transition">Save Driver Profile</button>
+              </div>
+            </div>
+          ` : `
+            <div class="acro-well rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#4A4E57]">
+              <span><strong>Guest Mode selected:</strong> Zero account creation. Click <strong>Continue as Guest →</strong> to set up your car, or click <strong>Register Driver Profile</strong> above if you'd like to personalize your garage.</span>
+            </div>
+          `}
+        `;
+        return;
+      }
+
+      if (step === 1) {
+        if (footerNote) footerNote.textContent = 'PulseOBD automatically detects your real 17-character VIN from the ECU as soon as OBD-II connects.';
+        const registryList = Object.values(appState.vehicleRegistry || {});
+        if (!registryList.length) registryList.push(DEFAULT_VEHICLE_PROFILE);
+        const selVin = _wizardState.selectedVin || getActiveVin();
+        const isNew = _wizardState.vehicleMode === 'new';
+
+        bodyEl.innerHTML = `
+          ${feedbackBanner}
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="wiz-veh-existing" onclick="wizardSelectVehicleMode('existing')" class="wizard-option-card ${!isNew ? 'selected' : ''}">
+              <div class="font-bold text-xs text-[#222222]">Use / Update Current Vehicle</div>
+              <p class="text-[11px] text-[#5A5F6A] mt-1">Select a vehicle already in your garage and optionally enter its current dashboard odometer.</p>
+            </button>
+            <button type="button" id="wiz-veh-new" onclick="wizardSelectVehicleMode('new')" class="wizard-option-card ${isNew ? 'selected' : ''}">
+              <div class="font-bold text-xs text-[#222222]">+ Add a New Car</div>
+              <p class="text-[11px] text-[#5A5F6A] mt-1">Set up a different car (Make/Model, Engine, optional VIN &amp; Odometer) with its own separate history.</p>
+            </button>
+          </div>
+
+          ${!isNew ? `
+            <div class="acro-well rounded-xl p-3.5 space-y-3">
+              <div>
+                <label for="wiz-existing-vin" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Active Vehicle in Garage</label>
+                <select id="wiz-existing-vin" onchange="wizardOnExistingVehicleChange(this.value)" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-semibold text-[#222222] focus:outline-none focus:border-[#222222]">
+                  ${registryList.map(v => {
+                    const lbl = `${v.label || 'Vehicle'} · ${v.vin}`;
+                    return `<option value="${escapeHtml(v.vin)}" ${v.vin === selVin ? 'selected' : ''}>${escapeHtml(lbl)}</option>`;
+                  }).join('')}
+                </select>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="wiz-existing-odo" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Current Dashboard Odometer (km · Optional)</label>
+                  <input id="wiz-existing-odo" type="number" min="0" step="1" value="${escapeHtml(_wizardState.draftCarOdo)}" placeholder="e.g. 124500" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-mono-num text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div class="flex items-end">
+                  <div class="text-[11px] text-[#5A5F6A] leading-snug">
+                    Sets your live odometer on the <strong>6 Graphs</strong>, <strong>Mileage Tracker</strong>, and upcoming <strong>Service Schedule</strong> reminders.
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : `
+            <div class="acro-well rounded-xl p-3.5 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="wiz-new-car-label" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Car Make, Model &amp; Year *</label>
+                  <input id="wiz-new-car-label" type="text" value="${escapeHtml(_wizardState.draftCarLabel)}" placeholder="e.g. 2019 VW Polo 1.0 TSI" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div>
+                  <label for="wiz-new-car-engine" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Engine / Trim (Optional)</label>
+                  <input id="wiz-new-car-engine" type="text" value="${escapeHtml(_wizardState.draftCarEngine)}" placeholder="e.g. 1.0L Turbo Petrol" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div>
+                  <label for="wiz-new-car-vin" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">17-Char VIN (Optional — Auto-Read via OBD)</label>
+                  <input id="wiz-new-car-vin" type="text" maxlength="17" value="${escapeHtml(_wizardState.draftCarVin)}" placeholder="Leave blank if unknown" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-mono-num uppercase text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+                <div>
+                  <label for="wiz-new-car-odo" class="block text-[11px] font-semibold text-[#4A4E57] mb-1">Current Odometer (km · Optional)</label>
+                  <input id="wiz-new-car-odo" type="number" min="0" step="1" value="${escapeHtml(_wizardState.draftCarOdo)}" placeholder="e.g. 88500" class="w-full bg-white border border-[#D4D6DC] rounded-lg px-3 py-2 font-mono-num text-[#222222] focus:outline-none focus:border-[#222222]" />
+                </div>
+              </div>
+              <div class="text-[11px] text-[#5A5F6A]">
+                Don't worry if you don't know your VIN yet — as soon as you plug in your OBD-II adapter, PulseOBD reads your exact VIN, ECU part number, and calibration ID automatically.
+              </div>
+            </div>
+          `}
+        `;
+        return;
+      }
+
+      if (step === 2) {
+        if (footerNote) footerNote.textContent = 'Not sure which ELM327 adapter you have? Blue/black "OBDII" dongles are usually Classic Bluetooth SPP.';
+        const rec = getRecommendedWizardAdapterMode();
+        const curMode = _wizardState.adapterMode || rec;
+        const options = [
+          {
+            id: 'android_classic',
+            title: 'Android Phone + Classic ELM327 (OBDII)',
+            badge: 'NATIVE ANDROID APK',
+            desc: 'Best for standard blue/black ELM327 "OBDII" dongles on Android phones. Pairs once in Android Bluetooth and auto-connects every time ignition turns ON.'
+          },
+          {
+            id: 'mobile_ble',
+            title: 'Phone / Laptop + Bluetooth LE (BLE 4.0/5.0)',
+            badge: 'WEB BLUETOOTH / PWA',
+            desc: 'Best for Veepeak OBDCheck BLE, Vgate iCar Pro BLE, or Carista on Android Chrome, desktop Chrome/Edge, or iPhone/iPad (Bluefy).'
+          },
+          {
+            id: 'windows_pc',
+            title: 'Windows Laptop + Classic OBDII (COM3)',
+            badge: 'LOCALHOST BRIDGE / SERIAL',
+            desc: 'Best for Windows 10/11 laptops using Launch_PulseOBD.bat (http://localhost:8765) or Chrome Web Serial COM3 with auto-reconnection.'
+          },
+          {
+            id: 'demo_only',
+            title: 'No Adapter Right Now · Explore App First',
+            badge: 'CONNECT LATER',
+            desc: 'Start using Service History, Mileage Tracker, DIY Repair Manuals, and Static Telemetry Demo immediately — pair an OBD-II adapter anytime later.'
+          }
+        ];
+
+        bodyEl.innerHTML = `
+          ${feedbackBanner}
+          <div class="text-[11px] text-[#5A5F6A]">
+            Pick how you plan to connect PulseOBD to your vehicle. We'll tailor the exact pairing steps in the next screen:
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${options.map(opt => {
+              const isSel = curMode === opt.id;
+              const isRec = rec === opt.id;
+              return `
+                <button type="button" id="wiz-adapter-${opt.id}" onclick="wizardSelectAdapterMode('${opt.id}')" class="wizard-option-card ${isSel ? 'selected' : ''}">
+                  <div class="flex flex-wrap items-center justify-between gap-1.5">
+                    <span class="font-bold text-xs text-[#222222]">${escapeHtml(opt.title)}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isRec ? 'bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]' : 'bg-[#F7F8FA] border border-[#E6E8EE] text-[#5A5F6A]'}">${isRec ? 'RECOMMENDED' : escapeHtml(opt.badge)}</span>
+                  </div>
+                  <p class="text-[11px] text-[#5A5F6A] mt-1 leading-relaxed">${escapeHtml(opt.desc)}</p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+        return;
+      }
+
+      if (step === 3) {
+        if (footerNote) footerNote.textContent = 'Not in your car right now? Click "Continue to Summary →" — you can pair anytime from the Bluetooth tab.';
+        const mode = _wizardState.adapterMode || getRecommendedWizardAdapterMode();
+        const runningNative = isNativeAndroidApp();
+
+        let stepsHtml = '';
+        if (mode === 'android_classic') {
+          stepsHtml = `
+            ${buildSetupStepHtml(
+              1,
+              'Plug Adapter Into Your Car\'s 16-Pin OBD-II Port & Turn Ignition ON',
+              'Look under the driver\'s dashboard near the steering column / footwell for the 16-pin OBD-II port. Plug in your adapter firmly and turn the key to <strong>Ignition ON</strong> (dashboard lights on, or engine idling).',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              2,
+              runningNative ? 'Native PulseOBD Android App Installed ✓' : 'Install PulseOBD.apk on Your Android Phone',
+              runningNative
+                ? 'You are already running the native Android APK with Classic SPP + BLE Bluetooth support!'
+                : 'Download <strong>PulseOBD.apk</strong> directly on your phone (or scan the QR code) so Classic Bluetooth <span class="font-mono-num">OBDII</span> adapters stay permanently paired.',
+              runningNative ? '' : `<a href="${PULSEOBD_APK_URL}" download="PulseOBD.apk" class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold text-[11px] transition">Download PulseOBD.apk</a>
+               <button type="button" onclick="openPhoneInstallModal()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Show Phone QR Code</button>`
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'Pair Once in Android Bluetooth Settings (PIN 1234 or 0000)',
+              'Open Android <strong>Settings → Bluetooth</strong> and pair <strong>OBDII</strong> once (default PIN is <span class="font-mono-num font-bold">1234</span> or <span class="font-mono-num font-bold">0000</span>). Then tap your adapter once in PulseOBD\'s <strong>Bluetooth</strong> tab — future drives connect automatically!',
+              `${runningNative ? '<button type="button" onclick="openNativeAndroidBtSettings()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open Android BT Settings</button>' : ''}
+               <button type="button" onclick="completeSetupWizard('bluetooth')" class="px-2.5 py-1 acro-pill-primary text-[11px]">Open Bluetooth Tab</button>`
+            )}
+          `;
+        } else if (mode === 'mobile_ble') {
+          stepsHtml = `
+            ${buildSetupStepHtml(
+              1,
+              'Plug BLE Adapter Into the Car\'s 16-Pin OBD-II Port & Turn Ignition ON',
+              'Insert your BLE 4.0/5.0 OBD-II adapter (Veepeak, Vgate iCar Pro, Carista) into the driver-footwell OBD-II port and turn ignition ON.',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Pair Directly Inside PulseOBD (Do Not Pair in OS Bluetooth First)',
+              'BLE adapters pair directly through Chrome Web Bluetooth (or Bluefy on iPhone). Tap below to select your adapter once and lock in Ignition Auto-Connect:',
+              `<button type="button" onclick="closeSetupWizard(); switchTab('bluetooth'); connectWebBluetooth()" class="px-2.5 py-1 acro-pill-primary text-[11px]">Pair / Connect BLE Adapter</button>
+               <button type="button" onclick="openPhoneInstallModal()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Install Home Screen App</button>`
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'Optional: Enable Chrome Permanent-Pair Flag Once',
+              'So Chrome remembers your BLE grant even after closing the browser completely, enable Chrome\'s Web Bluetooth persistent permissions flag once:',
+              `<button type="button" onclick="copyPermanentBleFlagToClipboard()" class="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-semibold text-[11px] hover:bg-[#FEF3C7] transition">Copy Chrome Flag</button>`
+            )}
+          `;
+        } else if (mode === 'windows_pc') {
+          stepsHtml = `
+            ${buildSetupStepHtml(
+              1,
+              'Plug Adapter Into Car & Pair Once in Windows Bluetooth (PIN 1234 / 0000)',
+              'Plug your adapter into the 16-pin OBD-II port under the steering wheel, turn ignition ON, then pair <strong>OBDII</strong> in Windows <strong>Settings → Bluetooth &amp; devices</strong> so Windows creates your outgoing COM port (typically <span class="font-mono-num font-bold">COM3</span>).',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Connect via Launch_PulseOBD.bat (Local Bridge) or Chrome Web Serial',
+              'Double-click <strong>Launch_PulseOBD.bat</strong> for automatic RFCOMM recovery &amp; disk archiving on <span class="font-mono-num">http://localhost:8765</span>, OR connect directly in Chrome/Edge via Web Serial:',
+              `<button type="button" onclick="closeSetupWizard(); connectWifiBridge()" class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold text-[11px] transition">Connect Local Bridge (:8765)</button>
+               <button type="button" onclick="closeSetupWizard(); switchTab('bluetooth'); connectWebSerial()" class="px-2.5 py-1 acro-pill-primary text-[11px]">Connect Web Serial (COM3)</button>`
+            )}
+          `;
+        } else {
+          stepsHtml = `
+            ${buildSetupStepHtml(
+              1,
+              'No OBD-II Adapter Needed to Start',
+              'You can immediately log service records (with camera/receipt photos), track odometer mileage &amp; fuel economy, browse DIY Fix Manuals, and inspect OBD-II telemetry captures right now.',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Connect Your OBD-II Adapter Anytime Later',
+              'Whenever you plug in an ELM327 or BLE OBD-II adapter, open the <strong>Bluetooth</strong> tab or tap <strong>Setup Guide</strong> in the top bar for instant 1-tap pairing and automatic ignition reconnect.',
+              `<button type="button" onclick="closeSetupWizard(); openSetupGuideModal()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Preview Full Setup Guide</button>`
+            )}
+          `;
+        }
+
+        bodyEl.innerHTML = `
+          ${feedbackBanner}
+          <div class="rounded-xl p-2.5 bg-[#ECFDF5] border border-[#A7F3D0] text-[11px] text-[#065F46] flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Selected Path:</strong> ${escapeHtml(getWizardAdapterLabel(mode))}</span>
+            <span class="px-2 py-0.5 rounded-full bg-white border border-[#A7F3D0] text-[#047857] font-mono-num font-bold text-[10px]">READ-ONLY FIREWALL ON</span>
+          </div>
+          <div class="space-y-2.5">
+            ${stepsHtml}
+          </div>
+        `;
+        return;
+      }
+
+      // Step 4: Final Summary & Launch
+      if (footerNote) footerNote.textContent = 'You can reopen this Setup Wizard anytime from the top-right profile pill.';
+      const activeVeh = appState.activeVehicle || DEFAULT_VEHICLE_PROFILE;
+      const curVin = getActiveVin();
+      const latestOdo = serviceState.latestOdometerByVin[curVin];
+      const liveConnected = typeof isLiveObdTransportConnected === 'function' && isLiveObdTransportConnected();
+      const adapterMode = _wizardState.adapterMode || getRecommendedWizardAdapterMode();
+
+      bodyEl.innerHTML = `
+        ${feedbackBanner}
+        <div class="rounded-xl p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-[#065F46]">
+          <div class="font-bold text-sm">You're All Set${isRegistered ? `, ${escapeHtml(profile.name)}` : ''}!</div>
+          <p class="text-[11px] mt-0.5 leading-relaxed">
+            Your PulseOBD workspace is configured and ready. ${isRegistered ? 'Your optional Driver Profile is saved locally on this device.' : 'You are using <strong>Guest Mode</strong> with 100% access to every feature — you can optionally register anytime.'}
+          </p>
+        </div>
+
+        <div class="wizard-summary-grid">
+          <div class="acro-well rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-[#5A5F6A]">Account Mode</div>
+            <div class="text-xs font-bold text-[#222222]">${isRegistered ? escapeHtml(profile.name) : 'Guest Mode'}</div>
+            <div class="text-[11px] text-[#5A5F6A]">${isRegistered ? `${escapeHtml(profile.email || 'Local Profile')} · ${escapeHtml(profile.currency)} / ${escapeHtml(profile.distanceUnit)}` : 'No registration · Full access'}</div>
+            <button type="button" onclick="wizardGoToStep(0)" class="text-[11px] font-semibold text-[#1473E6] hover:underline pt-0.5">${isRegistered ? 'Edit or Switch to Guest' : 'Register Later (Optional)'}</button>
+          </div>
+          <div class="acro-well rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-[#5A5F6A]">Active Vehicle</div>
+            <div class="text-xs font-bold text-[#222222] truncate" title="${escapeHtml(activeVeh.label || curVin)}">${escapeHtml(activeVeh.label || curVin)}</div>
+            <div class="text-[11px] font-mono-num text-[#5A5F6A] truncate">${escapeHtml(curVin)}${latestOdo !== null && latestOdo !== undefined ? ` · ${Math.round(Number(latestOdo)).toLocaleString()} km` : ''}</div>
+            <button type="button" onclick="wizardGoToStep(1)" class="text-[11px] font-semibold text-[#1473E6] hover:underline pt-0.5">Change Car / Odometer</button>
+          </div>
+          <div class="acro-well rounded-xl p-3 space-y-1">
+            <div class="text-[10px] font-bold uppercase tracking-wide text-[#5A5F6A]">OBD-II Adapter</div>
+            <div class="text-xs font-bold text-[#222222]">${liveConnected ? 'Connected Live ✓' : 'Ready to Pair'}</div>
+            <div class="text-[11px] text-[#5A5F6A] leading-snug">${escapeHtml(getWizardAdapterLabel(adapterMode))}</div>
+            <button type="button" onclick="wizardGoToStep(2)" class="text-[11px] font-semibold text-[#1473E6] hover:underline pt-0.5">Change Adapter Setup</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="button" onclick="completeSetupWizard('cockpit')" class="px-3.5 py-2 acro-pill-primary text-xs shadow-sm">Open Live Cockpit</button>
+          <button type="button" onclick="completeSetupWizard('bluetooth')" class="px-3 py-2 acro-pill-secondary text-xs">Pair OBD-II Now</button>
+          <button type="button" onclick="completeSetupWizard('service')" class="px-3 py-2 acro-pill-secondary text-xs">View Service Log &amp; Mileage</button>
+        </div>
+      `;
+    }
+
     function initMobilePublishAndNativeBridge() {
       updateInstallPhoneUi();
       initSetupGuideUi();
+      initOnboardingWizardUi();
       registerPulseObdServiceWorker();
       if (isNativeAndroidApp()) {
         refreshNativeAndroidBondedList();
@@ -17977,6 +19166,8 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
       if (ev.key === 'Escape') {
+        const sw = document.getElementById('setup-wizard-modal');
+        if (sw && !sw.classList.contains('hidden')) { closeSetupWizard(); return; }
         const sg = document.getElementById('setup-guide-modal');
         if (sg && !sg.classList.contains('hidden')) { closeSetupGuideModal(); return; }
         const pi = document.getElementById('phone-install-modal');
@@ -18006,6 +19197,7 @@
 
     window.__handleAndroidBack = function() {
       const modals = [
+        ['setup-wizard-modal', () => closeSetupWizard()],
         ['setup-guide-modal', () => closeSetupGuideModal()],
         ['phone-install-modal', () => closePhoneInstallModal()],
         ['svc-lightbox-modal', () => typeof closeServiceLightbox === 'function' && closeServiceLightbox()],

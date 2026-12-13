@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pulseobd-studio-v1';
+const CACHE_NAME = 'pulseobd-studio-v2';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -45,12 +45,13 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return;
 
-  const isHtmlNav = req.mode === 'navigate'
+  const isHtmlOrData = req.mode === 'navigate'
     || url.pathname.endsWith('/')
-    || url.pathname.endsWith('.html');
+    || url.pathname.endsWith('.html')
+    || url.pathname.endsWith('.json');
 
-  if (isHtmlNav) {
-    // Network-first so online phones always get the latest deployment; instant cache fallback when offline/in garage
+  if (isHtmlOrData) {
+    // Network-first so online phones always get the latest deployment & service logs; instant cache fallback when offline/in garage
     event.respondWith(
       fetch(req)
         .then((res) => {
@@ -60,7 +61,7 @@ self.addEventListener('fetch', (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+        .catch(() => caches.match(req).then((hit) => hit || (req.mode === 'navigate' ? caches.match('./index.html') : undefined)))
     );
     return;
   }

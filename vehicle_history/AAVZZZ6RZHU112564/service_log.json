@@ -2,9 +2,27 @@
   "version": 1,
   "vin": "AAVZZZ6RZHU112564",
   "vehicleLabel": "VW Polo 1.2L TSI (R4 1.2l TFS)",
-  "updatedAt": "2026-11-16T17:14:08.0506401+02:00",
+  "updatedAt": "2026-12-13T20:13:00+02:00",
   "latestOdometerKm": null,
   "records": [
+    {
+      "id": "svc_2026-12-13_gearbox_mountings",
+      "vin": "AAVZZZ6RZHU112564",
+      "category": "custom_repair",
+      "categoryLabel": "Repair / Follow-Up",
+      "title": "Front & Rear Gearbox Mountings Replaced",
+      "serviceDate": "2026-12-13",
+      "createdAt": "2026-12-13T20:13:00+02:00",
+      "updatedAt": "2026-12-13T20:13:00+02:00",
+      "odometerKm": null,
+      "nextDueKm": null,
+      "nextDueDate": "",
+      "partsSpec": "Front & Rear Gearbox / Transmission Mountings (VW Polo 1.2L TSI EA211 — transmission mount & lower torque pendulum mount)",
+      "workshop": "",
+      "cost": "",
+      "notes": "Replaced both Front and Rear gearbox mountings to eliminate drivetrain play and vibration during shifts and acceleration. Edit this record anytime to attach your receipt/photo, cost (R), workshop name, or exact odometer reading.",
+      "attachments": []
+    },
     {
       "id": "svc_2026-11-16_baseline_obd",
       "vin": "AAVZZZ6RZHU112564",
