@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pulseobd-studio-v2';
+const CACHE_NAME = 'pulseobd-studio-v3';
 const PRECACHE_URLS = [
   './',
   './index.html',

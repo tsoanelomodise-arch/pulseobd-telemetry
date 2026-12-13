@@ -3,6 +3,10 @@ package za.co.pulseobd.studio;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.content.BroadcastReceiver;
@@ -49,9 +53,11 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private static final String APP_HOST = "pulseobd.app";
     private static final String START_URL = "https://" + APP_HOST + "/index.html";
+    private static final String NOTIF_CHANNEL_ID = "pulseobd_maintenance";
     private static final int REQ_CODE_PERMISSIONS = 2001;
     private static final int REQ_CODE_FILE_CHOOSER = 2002;
     private static final int REQ_CODE_CAMERA_WEB = 2003;
+    private static final int REQ_CODE_NOTIFICATIONS = 2004;
 
     private WebView webView;
     private ObdBluetoothManager btManager;
@@ -201,9 +207,34 @@ public class MainActivity extends Activity {
             }
         });
 
+        ensureNotificationChannel();
         registerBluetoothReceivers();
         requestRequiredBluetoothPermissions();
         webView.loadUrl(START_URL);
+    }
+
+    private void ensureNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    NotificationChannel ch = new NotificationChannel(
+                            NOTIF_CHANNEL_ID,
+                            "Maintenance & OBD Fix Alerts",
+                            NotificationManager.IMPORTANCE_DEFAULT
+                    );
+                    ch.setDescription("Preemptive service reminders, mileage milestones, and OBD-II fault alerts from PulseOBD.");
+                    nm.createNotificationChannel(ch);
+                }
+            } catch (Throwable ignored) {}
+        }
+    }
+
+    private boolean hasNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            return checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        }
+        return true;
     }
 
     private WebResourceResponse serveBundledAsset(String rawPath) {
@@ -289,6 +320,9 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQ_CODE_PERMISSIONS) {
             dispatchNativeStatus("{\"event\":\"permissions_granted\"}");
+        } else if (requestCode == REQ_CODE_NOTIFICATIONS) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
+            dispatchNativeStatus("{\"event\":\"notif_permission\",\"granted\":" + (granted ? "true" : "false") + "}");
         } else if (requestCode == REQ_CODE_CAMERA_WEB && pendingWebPermissionRequest != null) {
             PermissionRequest req = pendingWebPermissionRequest;
             pendingWebPermissionRequest = null;
@@ -382,14 +416,63 @@ public class MainActivity extends Activity {
             try {
                 JSONObject obj = new JSONObject();
                 obj.put("platform", "android-native");
-                obj.put("versionName", "1.0.0");
+                obj.put("versionName", "1.1.0");
                 obj.put("sdkInt", Build.VERSION.SDK_INT);
                 obj.put("supportsClassicSpp", true);
                 obj.put("supportsBleGatt", true);
+                obj.put("supportsNativeNotifications", true);
                 obj.put("readOnlyFirewall", true);
                 return obj.toString();
             } catch (Throwable t) {
                 return "{\"platform\":\"android-native\"}";
+            }
+        }
+
+        @JavascriptInterface
+        public String getNotificationPermissionState() {
+            return hasNotificationPermission() ? "granted" : "prompt";
+        }
+
+        @JavascriptInterface
+        public void requestNotificationPermission() {
+            runOnUiThread(() -> {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                        requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, REQ_CODE_NOTIFICATIONS);
+                        return;
+                    }
+                }
+                dispatchNativeStatus("{\"event\":\"notif_permission\",\"granted\":true}");
+            });
+        }
+
+        @JavascriptInterface
+        public boolean showNativeNotification(final String tag, final String title, final String body, final String severity) {
+            if (!hasNotificationPermission()) return false;
+            try {
+                ensureNotificationChannel();
+                NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm == null) return false;
+                Intent launch = new Intent(MainActivity.this, MainActivity.class);
+                launch.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                int piFlags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
+                PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, launch, piFlags);
+                String safeTitle = (title != null && !title.trim().isEmpty()) ? title.trim() : "PulseOBD Maintenance Alert";
+                String safeBody = (body != null) ? body.trim() : "";
+                Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
+                        ? new Notification.Builder(MainActivity.this, NOTIF_CHANNEL_ID)
+                        : new Notification.Builder(MainActivity.this);
+                b.setSmallIcon(R.mipmap.ic_launcher)
+                 .setContentTitle(safeTitle)
+                 .setContentText(safeBody)
+                 .setStyle(new Notification.BigTextStyle().bigText(safeBody))
+                 .setContentIntent(pi)
+                 .setAutoCancel(true);
+                int notifId = (tag != null && !tag.isEmpty()) ? (tag.hashCode() & 0x7fffffff) : (int) (System.currentTimeMillis() & 0x7fffffff);
+                nm.notify(notifId, b.build());
+                return true;
+            } catch (Throwable ignored) {
+                return false;
             }
         }
 

@@ -1015,6 +1015,210 @@
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
+    /* Preemptive Maintenance Advisor & Smart Notifications */
+    .notif-bell-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid #E6E8EE;
+      background: #FFFFFF;
+      color: #222222;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 140ms, background-color 140ms;
+    }
+    .notif-bell-btn:hover {
+      background: #F7F8FA;
+      border-color: #CBD5E1;
+    }
+    html.dark .notif-bell-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #F4F4F5;
+    }
+    html.dark .notif-bell-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .notif-count-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: #1473E6;
+      line-height: 1;
+    }
+    .notif-count-badge.sev-critical,
+    .notif-count-badge.sev-urgent {
+      background: #DC2626;
+    }
+    .notif-count-badge.sev-soon {
+      background: #D97706;
+    }
+    .notif-count-badge.sev-ok {
+      background: #059669;
+    }
+    .notif-dialog {
+      width: min(780px, 100%);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #FFFFFF;
+      border: 1px solid #E6E8EE;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+    }
+    html.dark .notif-dialog {
+      background: #17171B;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    }
+    .notif-dialog-body {
+      overflow-y: auto;
+      padding: 14px 16px;
+      flex: 1 1 auto;
+    }
+    .preempt-strip {
+      border-radius: 12px;
+      padding: 9px 12px;
+      border: 1px solid #FDE68A;
+      background: #FFFBEB;
+      color: #78350F;
+    }
+    .preempt-strip.sev-critical,
+    .preempt-strip.sev-urgent {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+      color: #7F1D1D;
+    }
+    .preempt-strip.sev-upcoming,
+    .preempt-strip.sev-advisory {
+      border-color: #BFDBFE;
+      background: #EFF6FF;
+      color: #1E3A8A;
+    }
+    .preempt-strip.sev-ok {
+      border-color: #A7F3D0;
+      background: #ECFDF5;
+      color: #065F46;
+    }
+    html.dark .preempt-strip {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(251, 191, 36, 0.36);
+      color: #FDE68A;
+    }
+    html.dark .preempt-strip.sev-critical,
+    html.dark .preempt-strip.sev-urgent {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #FECACA;
+    }
+    html.dark .preempt-strip.sev-upcoming,
+    html.dark .preempt-strip.sev-advisory {
+      background: rgba(59, 130, 246, 0.13);
+      border-color: rgba(96, 165, 250, 0.38);
+      color: #BFDBFE;
+    }
+    html.dark .preempt-strip.sev-ok {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(52, 211, 153, 0.36);
+      color: #A7F3D0;
+    }
+    .preempt-card {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-left-width: 4px;
+      background: var(--secondary);
+      padding: 12px;
+    }
+    .preempt-card.sev-critical { border-left-color: #DC2626; }
+    .preempt-card.sev-urgent   { border-left-color: #EA580C; }
+    .preempt-card.sev-soon     { border-left-color: #D97706; }
+    .preempt-card.sev-upcoming { border-left-color: #1473E6; }
+    .preempt-card.sev-advisory { border-left-color: #6366F1; }
+    .preempt-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+    .preempt-badge.sev-critical { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+    .preempt-badge.sev-urgent   { background: #FFEDD5; border-color: #FDBA74; color: #9A3412; }
+    .preempt-badge.sev-soon     { background: #FEF3C7; border-color: #FDE68A; color: #92400E; }
+    .preempt-badge.sev-upcoming { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+    .preempt-badge.sev-advisory { background: #EEF2FF; border-color: #C7D2FE; color: #3730A3; }
+    html.dark .preempt-badge.sev-critical { background: rgba(239, 68, 68, 0.22); border-color: rgba(248, 113, 113, 0.5); color: #FCA5A5; }
+    html.dark .preempt-badge.sev-urgent   { background: rgba(249, 115, 22, 0.22); border-color: rgba(251, 146, 60, 0.5); color: #FDBA74; }
+    html.dark .preempt-badge.sev-soon     { background: rgba(245, 158, 11, 0.22); border-color: rgba(251, 191, 36, 0.5); color: #FDE68A; }
+    html.dark .preempt-badge.sev-upcoming { background: rgba(59, 130, 246, 0.20); border-color: rgba(96, 165, 250, 0.45); color: #93C5FD; }
+    html.dark .preempt-badge.sev-advisory { background: rgba(99, 102, 241, 0.22); border-color: rgba(129, 140, 248, 0.45); color: #C7D2FE; }
+    .preempt-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+    }
+    .preempt-bar-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 220ms ease;
+    }
+    .preempt-bar-fill.sev-critical,
+    .preempt-bar-fill.sev-urgent { background: #DC2626; }
+    .preempt-bar-fill.sev-soon   { background: #D97706; }
+    .preempt-bar-fill.sev-upcoming,
+    .preempt-bar-fill.sev-advisory { background: #1473E6; }
+    .preempt-toast-host {
+      position: fixed;
+      right: 14px;
+      bottom: calc(5.25rem + env(safe-area-inset-bottom));
+      z-index: 45;
+      width: min(390px, calc(100vw - 28px));
+      pointer-events: none;
+    }
+    @media (min-width: 1024px) {
+      .preempt-toast-host {
+        bottom: 18px;
+      }
+    }
+    .preempt-toast {
+      pointer-events: auto;
+      border-radius: 14px;
+      border: 1px solid #E6E8EE;
+      border-left: 4px solid #D97706;
+      background: #FFFFFF;
+      color: #222222;
+      padding: 12px 14px;
+      box-shadow: 0 18px 44px rgba(15, 23, 42, 0.24);
+    }
+    .preempt-toast.sev-critical,
+    .preempt-toast.sev-urgent {
+      border-left-color: #DC2626;
+    }
+    html.dark .preempt-toast {
+      background: #1B1C22;
+      border-color: rgba(255, 255, 255, 0.14);
+      color: #F4F4F5;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    }
     /* Animations removed to minimize mobile compositor & battery overhead */
   </style>
 </head>
@@ -1115,6 +1319,14 @@
             <span id="driver-profile-label">Setup Wizard</span>
           </button>
 
+          <button id="btn-notif-bell" type="button" onclick="openNotificationsModal()" title="Preemptive Maintenance & Predictive Fix Alerts (from Mileage, Manuals, Service Log & OBD-II)" class="notif-bell-btn shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+            </svg>
+            <span class="hidden md:inline">Alerts</span>
+            <span id="notif-bell-badge" class="notif-count-badge font-mono-num">0</span>
+          </button>
+
           <button onclick="switchTab('cloud')" class="hidden sm:flex h-8 text-xs px-3 acro-pill-primary items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
@@ -1178,6 +1390,19 @@
             </div>
             <span id="adv-health-badge" class="text-xs font-bold font-mono-num text-[#047857] whitespace-nowrap shrink-0">0 DTCs · MIL OFF →</span>
           </button>
+        </div>
+
+        <!-- Preemptive Maintenance & Predictive Fix Alert Strip (Live Mileage + Manual + Service + OBD) -->
+        <div id="cockpit-preemptive-strip" class="hidden preempt-strip flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1">
+            <span id="cockpit-preempt-badge" class="preempt-badge sev-soon font-mono-num">PREEMPTIVE ALERT</span>
+            <strong id="cockpit-preempt-title" class="font-bold leading-snug">Evaluating upcoming maintenance &amp; fixes...</strong>
+            <span id="cockpit-preempt-detail" class="text-[11px] opacity-90 leading-snug"></span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" id="cockpit-preempt-manual-btn" onclick="openTopPreemptiveManual()" class="px-2.5 py-1 rounded-lg bg-white border border-[#D4D6DC] text-[#222222] font-semibold text-[11px] whitespace-nowrap transition">Open Manual</button>
+            <button type="button" onclick="openNotificationsModal()" class="px-2.5 py-1 acro-pill-primary text-[11px] whitespace-nowrap">View All (<span id="cockpit-preempt-count">0</span>)</button>
+          </div>
         </div>
 
         <!-- Primary Dual Radial Instrument Cluster + 4 Detail Tiles -->
@@ -2173,6 +2398,49 @@
               </div>
             </div>
           </div>
+        </div>
+
+        <!-- Preemptive Maintenance & Predictive Fix Forecast (Mileage + Manuals + Service History + OBD-II) -->
+        <div id="svc-preemptive-advisor-card" class="acro-card rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h3 class="text-sm sm:text-base font-bold text-[#222222]">Preemptive Maintenance &amp; Predictive Fix Advisor</h3>
+                <span id="preempt-pace-pill" class="text-[11px] font-mono-num px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-bold">MILEAGE + MANUALS + OBD</span>
+              </div>
+              <p id="preempt-summary-line" class="text-xs text-[#5A5F6A] mt-0.5">Forecasting upcoming services, mileage milestones, post-repair checks, and early OBD-II fix warnings before issues happen.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button type="button" id="btn-preempt-enable-sys" onclick="requestPulseObdNotificationPermission()" class="px-2.5 py-1.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5] font-semibold text-xs whitespace-nowrap transition">Enable Alerts</button>
+              <button type="button" onclick="openNotificationsModal()" class="px-3 py-1.5 acro-pill-primary text-xs whitespace-nowrap">Notification Center (<span id="preempt-center-count">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- 4 Predictive KPI Tiles -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Urgent Fixes / Overdue</span>
+              <strong id="preempt-kpi-urgent" class="font-mono-num text-lg font-bold text-[#B91C1C] block truncate mt-0.5">0</strong>
+              <span id="preempt-kpi-urgent-sub" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Active DTCs &amp; overdue items</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Due Soon (≤ 30d / 1.5k km)</span>
+              <strong id="preempt-kpi-soon" class="font-mono-num text-lg font-bold text-[#B45309] block truncate mt-0.5">0</strong>
+              <span id="preempt-kpi-soon-sub" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Book parts &amp; DIY manuals</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Upcoming / Follow-Ups</span>
+              <strong id="preempt-kpi-upcoming" class="font-mono-num text-lg font-bold text-[#1473E6] block truncate mt-0.5">0</strong>
+              <span id="preempt-kpi-upcoming-sub" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">90-day horizon &amp; advisories</span>
+            </div>
+            <div class="acro-well rounded-xl p-3 min-w-0">
+              <span class="text-[11px] text-[#5A5F6A] font-medium block">Forecast Driving Pace</span>
+              <strong id="preempt-kpi-pace" class="font-mono-num text-lg font-bold text-[#047857] block truncate mt-0.5">~41 km/day</strong>
+              <span id="preempt-kpi-pace-sub" class="text-[10px] font-mono-num text-[#5A5F6A] block truncate">Log 2+ odo points to refine</span>
+            </div>
+          </div>
+
+          <div id="svc-preemptive-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs"></div>
         </div>
 
         <!-- Automated Pre-Service Health Evaluator (8 Checks) -->
@@ -3296,6 +3564,54 @@
       </div>
     </div>
   </div>
+
+  <!-- Preemptive Maintenance & Predictive Fix Notification Center Modal -->
+  <div id="notif-center-modal" class="svc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notif-center-title" onclick="if(event.target===this) closeNotificationsModal()">
+    <div class="notif-dialog">
+      <div class="px-4 py-3 border-b border-[#ECEEF2] flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 id="notif-center-title" class="text-sm sm:text-base font-bold text-[#222222]">Preemptive Maintenance &amp; Fix Alerts</h4>
+            <span id="notif-modal-status-pill" class="preempt-badge sev-upcoming font-mono-num">0 ACTIVE</span>
+          </div>
+          <p id="notif-modal-subtitle" class="text-[11px] text-[#5A5F6A] mt-0.5">Generated automatically from your odometer, driving pace, service history, workshop manuals, and OBD-II diagnostics.</p>
+        </div>
+        <button type="button" onclick="closeNotificationsModal()" aria-label="Close notifications" class="px-2.5 py-1 rounded-lg acro-pill-secondary text-xs font-semibold shrink-0">Close ✕</button>
+      </div>
+
+      <!-- Notification Preferences & Filter Controls -->
+      <div class="px-4 py-2.5 border-b border-[#ECEEF2] space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-notif-sys-perm" onclick="requestPulseObdNotificationPermission()" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5] font-semibold text-[11px] transition">Enable System Alerts</button>
+            <button type="button" id="btn-notif-send-test" onclick="sendTestPreemptiveNotification()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Send Test Notification</button>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-[#4A4E57] cursor-pointer select-none ml-1">
+              <input id="notif-auto-toast-chk" type="checkbox" checked onchange="onTogglePreemptiveAutoNotify(this.checked)" class="rounded border-[#D4D6DC]" />
+              <span>Auto-notify on urgent / due-soon</span>
+            </label>
+          </div>
+          <span id="notif-sys-perm-status" class="text-[11px] font-mono-num text-[#5A5F6A]">In-App Alerts Active</span>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="notif-filter-bar" class="flex flex-wrap items-center gap-1.5"></div>
+          <button type="button" id="btn-notif-restore-snoozed" onclick="restoreDismissedPreemptiveAlerts()" class="hidden text-[11px] font-semibold text-[#1473E6] hover:underline">Restore Snoozed / Dismissed</button>
+        </div>
+      </div>
+
+      <div id="notif-center-body" class="notif-dialog-body space-y-2.5 text-xs"></div>
+
+      <div class="px-4 py-2.5 border-t border-[#ECEEF2] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5A5F6A]">
+        <span id="notif-modal-footer-note">Updates live whenever you log mileage, complete a service, or connect your OBD-II adapter.</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="closeNotificationsModal(); switchTab('service')" class="px-3 py-1 acro-pill-secondary text-[11px]">Open Service &amp; Manuals</button>
+          <button type="button" onclick="closeNotificationsModal()" class="px-3 py-1 acro-pill-primary text-[11px]">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-Blocking In-App Preemptive Alert Toast Host -->
+  <div id="preemptive-toast-host" class="preempt-toast-host hidden" role="status" aria-live="polite"></div>
 
   <!-- Service Record Live Camera Capture Modal -->
   <div id="svc-camera-modal" class="svc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="svc-camera-title" onclick="if(event.target===this) closeServiceCameraModal()">
@@ -9699,6 +10015,7 @@
       await persistServiceLogToProjectFolder(vin, { quiet: true });
       await refreshGraphsMileageUi();
       if (appState.activeTab === 'service') await refreshServiceTab();
+      else if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') await refreshPreemptiveAdvisorAndAlerts({ vin, triggerNotifications: true });
       logTerminal(`[MILEAGE] Updated current odometer for ${vin} → ${odoKm.toLocaleString()} km.`, 'text-[#047857] font-semibold');
     }
 
@@ -10955,6 +11272,14 @@
           ? 'text-xs font-bold font-mono-num text-[#B91C1C] whitespace-nowrap shrink-0'
           : (isAttn ? 'text-xs font-bold font-mono-num text-[#B45309] whitespace-nowrap shrink-0' : 'text-xs font-bold font-mono-num text-[#047857] whitespace-nowrap shrink-0'));
       }
+      if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') {
+        const nowMs = Date.now();
+        if ((nowMs - (preemptiveState.lastTelemetryRefreshMs || 0)) >= 2500) {
+          preemptiveState.lastTelemetryRefreshMs = nowMs;
+          const isLive = appState.source === 'live_obd' || evalRes.dtcCount > 0 || evalRes.failCount > 0;
+          refreshPreemptiveAdvisorAndAlerts({ telemetry: d, triggerNotifications: isLive }).catch(() => {});
+        }
+      }
     }
 
     function updateServiceHealthAndSnapshotUi(d, force) {
@@ -11557,6 +11882,9 @@
       renderServiceCostTrackerUi(vin, records);
       renderServiceRecordsListUi(vin, records);
       if (typeof renderManualsLibraryUi === 'function') renderManualsLibraryUi(vin, meta);
+      if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') {
+        await refreshPreemptiveAdvisorAndAlerts({ vin, meta, records, triggerNotifications: true });
+      }
       if (typeof updateGraphsMileageLiveUi === 'function') updateGraphsMileageLiveUi(appState.current);
     }
 
@@ -12282,6 +12610,7 @@
       await persistServiceLogToProjectFolder(vin, { quiet: true });
       await refreshGraphsMileageUi();
       if (appState.activeTab === 'service') await refreshServiceTab();
+      else if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') await refreshPreemptiveAdvisorAndAlerts({ vin, triggerNotifications: true });
       logTerminal(`[MILEAGE] Committed +${tripKm.toFixed(2)} km live OBD trip → Odometer now ${newOdo.toLocaleString()} km.`, 'text-[#047857] font-semibold');
       return true;
     }
@@ -16916,6 +17245,17 @@
           logTerminal(`[ANDROID BT] OS wake signal (${ev}) — auto-connecting to paired OBD adapter...`, 'text-[#047857] font-semibold');
           autoRestoreNativeAndroidObd({ reason: ev }).catch(() => {});
         }
+      } else if (ev === 'notif_permission') {
+        if (typeof updateNotificationPermissionUi === 'function') updateNotificationPermissionUi();
+        if (info.granted && typeof dispatchSystemNotification === 'function') {
+          dispatchSystemNotification(
+            'pulseobd_alerts_enabled',
+            'PulseOBD Android Alerts Enabled',
+            'You will receive preemptive maintenance, mileage milestone, and OBD-II fix alerts right in your Android notification bar.',
+            'upcoming',
+            { force: true }
+          );
+        }
       }
     };
 
@@ -18048,6 +18388,7 @@
       }
       if (typeof refreshGraphsMileageUi === 'function') refreshGraphsMileageUi();
       if (typeof refreshServiceTab === 'function' && appState.activeTab === 'service') refreshServiceTab();
+      else if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') refreshPreemptiveAdvisorAndAlerts({ vin: targetVin, triggerNotifications: false }).catch(() => {});
       if (!quietSuccess) {
         const vehObj = appState.vehicleRegistry[targetVin] || appState.activeVehicle || { label: targetVin };
         setWizardFeedback(`Active vehicle saved: ${vehObj.label || targetVin}${parsedOdo !== null ? ` · ${parsedOdo.toLocaleString()} km` : ''}.`, 'ok');
@@ -18558,10 +18899,941 @@
       `;
     }
 
+    // -------------------------------------------------------------------------
+    // 10G. PREEMPTIVE MAINTENANCE & PREDICTIVE FIX ADVISOR + SMART NOTIFICATIONS
+    // -------------------------------------------------------------------------
+    const PREEMPT_PREFS_KEY = 'pulseobd_preemptive_prefs_v1';
+    const DEFAULT_PREEMPT_DAILY_KM = 41; // ~15,000 km/yr fallback when <2 mileage points logged
+    const PREEMPT_SEV_RANK = { critical: 0, urgent: 1, soon: 2, upcoming: 3, advisory: 4 };
+
+    const preemptiveState = {
+      lastPlan: null,
+      activeFilter: 'all',
+      toastedSessionIds: new Set(),
+      toastTimerId: null,
+      refreshInFlight: false,
+      lastTelemetryRefreshMs: 0
+    };
+
+    function loadPreemptivePrefs() {
+      try {
+        const raw = localStorage.getItem(PREEMPT_PREFS_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            return {
+              autoNotify: p.autoNotify !== false,
+              snoozedUntil: (p.snoozedUntil && typeof p.snoozedUntil === 'object') ? p.snoozedUntil : {},
+              dismissed: (p.dismissed && typeof p.dismissed === 'object') ? p.dismissed : {},
+              pushedFingerprints: (p.pushedFingerprints && typeof p.pushedFingerprints === 'object') ? p.pushedFingerprints : {}
+            };
+          }
+        }
+      } catch (_) {}
+      return { autoNotify: true, snoozedUntil: {}, dismissed: {}, pushedFingerprints: {} };
+    }
+
+    function savePreemptivePrefs(prefs) {
+      try { localStorage.setItem(PREEMPT_PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+      return prefs;
+    }
+
+    function isPreemptiveAlertSuppressed(alertId, prefs) {
+      const p = prefs || loadPreemptivePrefs();
+      if (p.dismissed && p.dismissed[alertId]) return { suppressed: true, reason: 'dismissed' };
+      const until = p.snoozedUntil && Number(p.snoozedUntil[alertId] || 0);
+      if (until > Date.now()) return { suppressed: true, reason: 'snoozed', until };
+      return { suppressed: false, reason: '' };
+    }
+
+    function addDaysToIsoDate(baseIso, deltaDays) {
+      const ms = Date.parse(String(baseIso || todayIsoDate()).slice(0, 10) + 'T12:00:00Z');
+      if (Number.isNaN(ms)) return todayIsoDate();
+      const d = new Date(ms + (Math.round(Number(deltaDays) || 0) * 86400000));
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatPreemptDateShort(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(String(isoStr).slice(0, 10) + 'T12:00:00Z');
+      if (Number.isNaN(d.getTime())) return String(isoStr);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${String(d.getUTCDate()).padStart(2, '0')} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    }
+
+    function findManualByIdOrCategory(manualId, categoryId) {
+      const all = typeof getAllAvailableManuals === 'function' ? getAllAvailableManuals() : [];
+      if (manualId) {
+        const hit = all.find(m => m.id === manualId);
+        if (hit) return hit;
+      }
+      if (categoryId) {
+        const hitCat = all.find(m => m.categoryId === categoryId && m.type === 'service')
+          || all.find(m => m.categoryId === categoryId);
+        if (hitCat) return hitCat;
+      }
+      return null;
+    }
+
+    function computePreemptiveMaintenancePlan(vin, meta, records, telemetry) {
+      const cleanVin = normalizeVinString(vin || getActiveVin());
+      const cur = telemetry || appState.current || SNAPSHOTS.snap1;
+      const safeMeta = meta || { vin: cleanVin, latestOdometerKm: null, mileageLog: [] };
+      const safeRecords = Array.isArray(records) ? records : [];
+      const prefs = loadPreemptivePrefs();
+      const todayIso = todayIsoDate();
+      const todayMs = Date.parse(todayIso + 'T00:00:00');
+
+      const analytics = typeof computeMileageAnalytics === 'function'
+        ? computeMileageAnalytics(safeMeta)
+        : { avgDailyKm: null, estYearlyKm: null, count: 0, totalTrackedKm: 0 };
+
+      const liveTripAdd = (cleanVin === getActiveVin()) ? Math.round(serviceState.liveTripKm || 0) : 0;
+      const baseOdo = (safeMeta.latestOdometerKm !== null && safeMeta.latestOdometerKm !== undefined)
+        ? Math.round(Number(safeMeta.latestOdometerKm))
+        : null;
+      const effectiveOdoKm = baseOdo !== null ? (baseOdo + liveTripAdd) : null;
+
+      const paceIsMeasured = Boolean(analytics.avgDailyKm && analytics.avgDailyKm >= 1);
+      const paceDailyKm = paceIsMeasured ? Number(analytics.avgDailyKm) : DEFAULT_PREEMPT_DAILY_KM;
+      const paceYearlyKm = paceIsMeasured ? Number(analytics.estYearlyKm) : Math.round(DEFAULT_PREEMPT_DAILY_KM * 365);
+      const paceTag = paceIsMeasured
+        ? `your ${paceDailyKm.toFixed(1)} km/day pace`
+        : `est. ~${paceDailyKm} km/day pace`;
+
+      const items = [];
+      const seenIds = new Set();
+      const pushAlert = (item) => {
+        if (!item || !item.id || seenIds.has(item.id)) return;
+        seenIds.add(item.id);
+        const manual = findManualByIdOrCategory(item.manualId, item.categoryId);
+        const sup = isPreemptiveAlertSuppressed(item.id, prefs);
+        items.push({
+          ...item,
+          vin: cleanVin,
+          manualId: manual ? manual.id : (item.manualId || ''),
+          manualTitle: manual ? manual.title : '',
+          manualEstTime: manual ? (manual.estTime || '') : '',
+          manualDifficulty: manual ? (manual.difficulty || '') : '',
+          partsSpec: item.partsSpec || (manual ? (manual.partsSpec || '') : ''),
+          suppressed: sup.suppressed,
+          suppressedReason: sup.reason,
+          snoozedUntil: sup.until || 0,
+          fingerprint: `${cleanVin}|${item.id}|${item.severity}|${item.badgeText || ''}|${item.kmRem ?? ''}|${item.daysRem ?? ''}`
+        });
+      };
+
+      // -----------------------------------------------------------------------
+      // A. LIVE OBD-II DTC FAULTS & EARLY TELEMETRY PRECURSORS
+      // -----------------------------------------------------------------------
+      const faultReport = typeof collectAllActiveFaultsAndAdvisories === 'function'
+        ? collectAllActiveFaultsAndAdvisories(cur)
+        : { dtcItems: [], advisories: [] };
+      const healthEval = typeof evaluateVehicleServiceHealth === 'function'
+        ? evaluateVehicleServiceHealth(cur)
+        : { maxEwma: 0, curMisfire: 0, o2H1: 0, o2H2: 0 };
+
+      (faultReport.dtcItems || []).forEach(dtc => {
+        const isCrit = dtc.severity === 'CRITICAL' || dtc.modeCode === '03' || dtc.modeCode === '0A';
+        pushAlert({
+          id: `obd_dtc_${dtc.code}`,
+          severity: isCrit ? 'critical' : 'urgent',
+          badgeText: isCrit ? `DTC ${dtc.code} · FIX REQUIRED` : `PENDING ${dtc.code}`,
+          sourceLabel: `OBD-II ${dtc.modeLabel} + FIX MANUAL`,
+          title: dtc.title,
+          reason: `${String(dtc.detail || '').replace(/\.?\s*$/, '.')} Diagnose using the linked Fix Manual before further driving causes secondary component wear.`,
+          kmRem: 0,
+          daysRem: 0,
+          projectedDate: todayIso,
+          progressPct: 100,
+          categoryId: dtc.categoryId || 'custom_repair',
+          manualId: dtc.manualId || 'issue_mil_dtc',
+          actionType: 'fix'
+        });
+      });
+
+      (faultReport.advisories || []).forEach(adv => {
+        if (adv.id === 'adv_iat_heatsoak') return; // Normal stationary turbo heat-soak — avoid alert noise
+        let sev = 'advisory';
+        let badge = 'OBD ADVISORY';
+        if (adv.severity === 'CRITICAL') { sev = 'critical'; badge = 'CRITICAL PRECURSOR'; }
+        else if (adv.severity === 'WARNING') {
+          sev = (adv.id === 'adv_low_fuel') ? 'soon' : 'urgent';
+          badge = (adv.id === 'adv_low_fuel') ? 'REFUEL SOON' : 'PREEMPTIVE FIX';
+        } else if (adv.id === 'adv_readiness_incomplete') {
+          sev = 'advisory';
+          badge = 'DRIVE CYCLE NEEDED';
+        }
+        pushAlert({
+          id: `obd_${adv.id}`,
+          severity: sev,
+          badgeText: badge,
+          sourceLabel: `OBD-II ${adv.modeLabel} + MANUAL`,
+          title: adv.title,
+          reason: adv.detail,
+          kmRem: null,
+          daysRem: sev === 'critical' || sev === 'urgent' ? 0 : null,
+          projectedDate: '',
+          progressPct: sev === 'critical' ? 100 : (sev === 'urgent' ? 92 : (sev === 'soon' ? 80 : 45)),
+          categoryId: adv.categoryId || 'custom_repair',
+          manualId: adv.manualId || 'issue_mil_dtc',
+          actionType: 'fix'
+        });
+      });
+
+      // Early Mode 06 EWMA misfire precursor even while 0 DTCs & MIL OFF
+      const hasSparkRecordRecent = safeRecords.some(r => r.category === 'spark_plugs' && r.serviceDate && (todayMs - Date.parse(r.serviceDate + 'T00:00:00')) < (365 * 86400000));
+      if ((healthEval.curMisfire > 0 || healthEval.maxEwma >= 5) && !seenIds.has('obd_dtc_P0300') && !hasSparkRecordRecent) {
+        pushAlert({
+          id: 'obd_misfire_ewma_watch',
+          severity: healthEval.curMisfire > 0 ? 'urgent' : 'upcoming',
+          badgeText: healthEval.curMisfire > 0 ? 'ACTIVE MISFIRE' : `EWMA ${healthEval.maxEwma} WATCH`,
+          sourceLabel: 'MODE 06 + SPARK PLUG MANUAL',
+          title: healthEval.curMisfire > 0
+            ? `Active Misfire Count (${healthEval.curMisfire}) — Inspect Coils & Plugs`
+            : `Preemptive Ignition Watch (Mode 06 EWMA ${healthEval.maxEwma})`,
+          reason: healthEval.curMisfire > 0
+            ? 'ECU Mode 06 detects active misfires. Inspect ignition coils & spark plugs immediately to avoid catalyst damage.'
+            : `Historical Mode 06 EWMA counter sits at ${healthEval.maxEwma} (still within pass spec, 0 DTCs). Preemptively check spark plug gap & coil boots at your next service before rough idle or P030x sets.`,
+          kmRem: null,
+          daysRem: healthEval.curMisfire > 0 ? 0 : 45,
+          projectedDate: '',
+          progressPct: healthEval.curMisfire > 0 ? 95 : 55,
+          categoryId: 'spark_plugs',
+          manualId: 'issue_misfire_rough_idle',
+          actionType: 'fix'
+        });
+      }
+
+      // Early O2 heater aging watch (> 450 mOhm)
+      const maxO2Mohm = Math.max(Number(healthEval.o2H1 || 0), Number(healthEval.o2H2 || 0));
+      if (maxO2Mohm >= 450) {
+        pushAlert({
+          id: 'obd_o2_heater_aging',
+          severity: maxO2Mohm >= 700 ? 'urgent' : 'soon',
+          badgeText: `O2 HEATER ${maxO2Mohm} mΩ`,
+          sourceLabel: 'MODE 06 O2 + MANUAL',
+          title: `O2 Sensor Heater Resistance Rising (${maxO2Mohm} mΩ)`,
+          reason: 'Baseline healthy O2 heater resistance is ~300–350 mΩ. Rising resistance predicts an upcoming P0135/P0141 O2 heater fault — inspect O2 sensor wiring & plan replacement.',
+          kmRem: null,
+          daysRem: maxO2Mohm >= 700 ? 7 : 30,
+          projectedDate: '',
+          progressPct: maxO2Mohm >= 700 ? 92 : 75,
+          categoryId: 'custom_repair',
+          manualId: 'issue_catalyst_readiness',
+          actionType: 'fix'
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // B. SERVICE SCHEDULE + MILEAGE PACE FORECASTING & UNLOGGED MILESTONES
+      // -----------------------------------------------------------------------
+      const scheduledCats = SERVICE_CATEGORIES.filter(c => c.intervalKm !== null || c.intervalMonths !== null);
+      for (const cat of scheduledCats) {
+        const lastRec = safeRecords.find(r => r.category === cat.id) || null;
+
+        if (lastRec) {
+          const st = computeServiceIntervalStatus(cat, lastRec, effectiveOdoKm);
+          let kmRem = (st.nextKm !== null && effectiveOdoKm !== null) ? Math.round(st.nextKm - effectiveOdoKm) : null;
+          let dateDaysRem = null;
+          if (st.nextDate) {
+            const dueMs = Date.parse(st.nextDate + 'T00:00:00');
+            if (!Number.isNaN(dueMs) && !Number.isNaN(todayMs)) {
+              dateDaysRem = Math.round((dueMs - todayMs) / 86400000);
+            }
+          }
+          const paceDaysRem = (kmRem !== null && paceDailyKm > 0) ? Math.round(kmRem / paceDailyKm) : null;
+
+          let effectiveDaysRem = null;
+          let triggerBasis = '';
+          if (paceDaysRem !== null && dateDaysRem !== null) {
+            if (paceDaysRem <= dateDaysRem) {
+              effectiveDaysRem = paceDaysRem;
+              triggerBasis = 'mileage';
+            } else {
+              effectiveDaysRem = dateDaysRem;
+              triggerBasis = 'calendar';
+            }
+          } else if (paceDaysRem !== null) {
+            effectiveDaysRem = paceDaysRem;
+            triggerBasis = 'mileage';
+          } else if (dateDaysRem !== null) {
+            effectiveDaysRem = dateDaysRem;
+            triggerBasis = 'calendar';
+          }
+
+          const overdue = (kmRem !== null && kmRem <= 0) || (dateDaysRem !== null && dateDaysRem <= 0);
+          const dueSoon = !overdue && ((kmRem !== null && kmRem <= 1500) || (effectiveDaysRem !== null && effectiveDaysRem <= 30));
+          const upcoming = !overdue && !dueSoon && ((kmRem !== null && kmRem <= 4000) || (effectiveDaysRem !== null && effectiveDaysRem <= 90));
+
+          if (overdue || dueSoon || upcoming) {
+            const sev = overdue ? 'urgent' : (dueSoon ? 'soon' : 'upcoming');
+            const badgeText = overdue ? 'OVERDUE SERVICE' : (dueSoon ? 'DUE SOON' : 'UPCOMING SERVICE');
+            const projDate = effectiveDaysRem !== null ? addDaysToIsoDate(todayIso, Math.max(0, effectiveDaysRem)) : (st.nextDate || '');
+
+            let pct = 50;
+            if (overdue) {
+              pct = 100;
+            } else if (kmRem !== null && cat.intervalKm) {
+              pct = Math.max(15, Math.min(98, Math.round(((cat.intervalKm - kmRem) / cat.intervalKm) * 100)));
+            } else if (dateDaysRem !== null && cat.intervalMonths) {
+              const totalDays = cat.intervalMonths * 30.4;
+              pct = Math.max(15, Math.min(98, Math.round(((totalDays - dateDaysRem) / totalDays) * 100)));
+            }
+
+            const parts = [];
+            if (kmRem !== null) {
+              parts.push(kmRem <= 0
+                ? `${Math.abs(kmRem).toLocaleString()} km past ${Math.round(st.nextKm).toLocaleString()} km target`
+                : `${kmRem.toLocaleString()} km remaining (due @ ${Math.round(st.nextKm).toLocaleString()} km)`);
+            }
+            if (effectiveDaysRem !== null) {
+              if (overdue && dateDaysRem !== null && dateDaysRem <= 0) {
+                parts.push(`${Math.abs(dateDaysRem)} day${Math.abs(dateDaysRem) === 1 ? '' : 's'} overdue`);
+              } else if (effectiveDaysRem > 0) {
+                parts.push(triggerBasis === 'mileage'
+                  ? `~${effectiveDaysRem} days at ${paceTag} (Est. ${formatPreemptDateShort(projDate)})`
+                  : `${effectiveDaysRem} days until ${formatPreemptDateShort(st.nextDate)}`);
+              }
+            }
+            parts.push(`Last done: ${lastRec.serviceDate || 'logged'}${lastRec.odometerKm != null ? ' @ ' + Number(lastRec.odometerKm).toLocaleString() + ' km' : ''}`);
+
+            pushAlert({
+              id: `svc_due_${cat.id}`,
+              severity: sev,
+              badgeText,
+              sourceLabel: 'MILEAGE + SERVICE LOG + MANUAL',
+              title: `${cat.label} ${overdue ? 'Overdue' : (dueSoon ? 'Due Soon' : 'Coming Up')}`,
+              reason: parts.join(' · ') + '.',
+              kmRem,
+              daysRem: effectiveDaysRem,
+              projectedDate: projDate,
+              progressPct: pct,
+              categoryId: cat.id,
+              manualId: 'svc_manual_' + cat.id,
+              partsSpec: cat.defaultParts,
+              actionType: 'service'
+            });
+          }
+        } else if (effectiveOdoKm !== null && effectiveOdoKm > 0 && cat.intervalKm) {
+          // Unlogged manufacturer mileage milestone preemption!
+          const mod = effectiveOdoKm % cat.intervalKm;
+          const remToNext = mod === 0 ? 0 : (cat.intervalKm - mod);
+          const nextMilestoneKm = effectiveOdoKm + remToNext;
+          const prevMilestoneKm = effectiveOdoKm - mod;
+          const justPassed = effectiveOdoKm >= cat.intervalKm && mod > 0 && mod <= 1500;
+          const approaching = remToNext <= 2500;
+
+          if (justPassed || approaching) {
+            const targetKm = justPassed ? prevMilestoneKm : nextMilestoneKm;
+            const kmDiff = justPassed ? -mod : remToNext;
+            const estDays = Math.round(kmDiff / paceDailyKm);
+            const projDate = addDaysToIsoDate(todayIso, Math.max(0, estDays));
+            const isSoon = justPassed || remToNext <= 1000 || estDays <= 25;
+            const pct = justPassed
+              ? 100
+              : Math.max(25, Math.min(98, Math.round(((cat.intervalKm - remToNext) / cat.intervalKm) * 100)));
+
+            pushAlert({
+              id: `svc_milestone_${cat.id}_${targetKm}`,
+              severity: isSoon ? 'soon' : 'upcoming',
+              badgeText: justPassed ? `${Math.round(targetKm / 1000)}K MILESTONE CHECK` : `${Math.round(targetKm / 1000)}K MILESTONE SOON`,
+              sourceLabel: 'ODOMETER MILESTONE + MANUAL',
+              title: `${cat.label} — ${targetKm.toLocaleString()} km Milestone (Not Logged)`,
+              reason: justPassed
+                ? `Your odometer (${effectiveOdoKm.toLocaleString()} km) just passed the ${targetKm.toLocaleString()} km interval (${mod.toLocaleString()} km ago) with no ${cat.label} record logged yet. Inspect or log it if already completed.`
+                : `${remToNext.toLocaleString()} km until the ${targetKm.toLocaleString()} km factory interval (~${estDays} days at ${paceTag} · Est. ${formatPreemptDateShort(projDate)}). No prior record logged for this VIN.`,
+              kmRem: kmDiff,
+              daysRem: estDays,
+              projectedDate: projDate,
+              progressPct: pct,
+              categoryId: cat.id,
+              manualId: 'svc_manual_' + cat.id,
+              partsSpec: cat.defaultParts,
+              actionType: 'service'
+            });
+          }
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // C. POST-REPAIR FOLLOW-UP CHECKS (e.g. Gearbox Mountings Replaced!)
+      // -----------------------------------------------------------------------
+      for (const rec of safeRecords) {
+        if (rec.category !== 'custom_repair' || !rec.serviceDate) continue;
+        const recMs = Date.parse(rec.serviceDate + 'T00:00:00');
+        if (Number.isNaN(recMs) || Number.isNaN(todayMs)) continue;
+        const daysSince = Math.round((todayMs - recMs) / 86400000);
+        if (daysSince < 0 || daysSince > 45) continue;
+
+        const targetCheckDays = 21;
+        const daysLeft = targetCheckDays - daysSince;
+        const checkDate = addDaysToIsoDate(rec.serviceDate, targetCheckDays);
+        const kmSince = (effectiveOdoKm !== null && rec.odometerKm != null) ? Math.max(0, effectiveOdoKm - Number(rec.odometerKm)) : null;
+        const isGearbox = /gearbox|transmission|mount/i.test(`${rec.title || ''} ${rec.partsSpec || ''} ${rec.notes || ''}`);
+        const readyNow = daysSince >= 14 || (kmSince !== null && kmSince >= 400);
+
+        pushAlert({
+          id: `repair_followup_${rec.id}`,
+          severity: readyNow ? 'soon' : 'upcoming',
+          badgeText: readyNow ? 'FOLLOW-UP CHECK DUE' : 'POST-REPAIR FOLLOW-UP',
+          sourceLabel: 'SERVICE HISTORY + REPAIR GUIDE',
+          title: `Post-Repair Check: ${rec.title || 'Recent Repair'}`,
+          reason: isGearbox
+            ? `Logged ${rec.serviceDate}${kmSince !== null ? ` (${kmSince.toLocaleString()} km driven since)` : ''}. Preemptively re-check mounting bolt torque, inspect for rubber settling or shift vibration after 200–500 km (by ${formatPreemptDateShort(checkDate)}), and attach your workshop receipt/cost if not yet saved.`
+            : `Logged ${rec.serviceDate}. Follow-up inspection recommended after 200–500 km (by ${formatPreemptDateShort(checkDate)}) to confirm zero leaks, noises, or returning Mode 07 pending DTCs.`,
+          kmRem: kmSince !== null ? Math.max(0, 500 - kmSince) : null,
+          daysRem: Math.max(0, daysLeft),
+          projectedDate: checkDate,
+          progressPct: readyNow ? 88 : Math.max(20, Math.min(82, Math.round((daysSince / targetCheckDays) * 100))),
+          categoryId: 'custom_repair',
+          manualId: 'svc_manual_custom_repair',
+          recordId: rec.id,
+          actionType: 'followup'
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // D. MISSING ODOMETER CALIBRATION ADVISORY
+      // -----------------------------------------------------------------------
+      if (effectiveOdoKm === null) {
+        pushAlert({
+          id: 'odo_calibration_needed',
+          severity: 'advisory',
+          badgeText: 'UNLOCK KM FORECASTS',
+          sourceLabel: 'MILEAGE TRACKER',
+          title: 'Enter Your Current Odometer to Unlock Exact km Predictions',
+          reason: 'Your cluster odometer is not set yet. Enter it once in Mileage Tracker (or Setup Wizard) so PulseOBD can predict exact dates & km remaining for Oil, Spark Plugs, Brakes, Tyres, and Alignment.',
+          kmRem: null,
+          daysRem: null,
+          projectedDate: '',
+          progressPct: 30,
+          categoryId: 'oil_filter',
+          manualId: 'svc_manual_inspection_baseline',
+          actionType: 'odometer'
+        });
+      }
+
+      // Sort by severity rank first, then soonest daysRem / kmRem
+      items.sort((a, b) => {
+        const sr = (PREEMPT_SEV_RANK[a.severity] ?? 9) - (PREEMPT_SEV_RANK[b.severity] ?? 9);
+        if (sr !== 0) return sr;
+        const da = (a.daysRem !== null && a.daysRem !== undefined) ? a.daysRem : 99999;
+        const db = (b.daysRem !== null && b.daysRem !== undefined) ? b.daysRem : 99999;
+        if (da !== db) return da - db;
+        const ka = (a.kmRem !== null && a.kmRem !== undefined) ? a.kmRem : 999999;
+        const kb = (b.kmRem !== null && b.kmRem !== undefined) ? b.kmRem : 999999;
+        return ka - kb;
+      });
+
+      const activeItems = items.filter(x => !x.suppressed);
+      const suppressedItems = items.filter(x => x.suppressed);
+      const urgentCount = activeItems.filter(x => x.severity === 'critical' || x.severity === 'urgent').length;
+      const soonCount = activeItems.filter(x => x.severity === 'soon').length;
+      const upcomingCount = activeItems.filter(x => x.severity === 'upcoming' || x.severity === 'advisory').length;
+
+      const highestSeverity = activeItems.length ? activeItems[0].severity : 'ok';
+
+      return {
+        vin: cleanVin,
+        generatedAt: new Date().toISOString(),
+        effectiveOdoKm,
+        paceDailyKm,
+        paceYearlyKm,
+        paceIsMeasured,
+        items,
+        activeItems,
+        suppressedItems,
+        urgentCount,
+        soonCount,
+        upcomingCount,
+        highestSeverity
+      };
+    }
+
+    function getPreemptiveNotificationPermState() {
+      if (isNativeAndroidApp() && typeof window.PulseOBDAndroid.getNotificationPermissionState === 'function') {
+        try { return String(window.PulseOBDAndroid.getNotificationPermissionState() || 'prompt'); } catch (_) {}
+      }
+      if (typeof Notification !== 'undefined' && Notification && Notification.permission) {
+        return String(Notification.permission);
+      }
+      return 'unsupported';
+    }
+
+    function updateNotificationPermissionUi() {
+      const state = getPreemptiveNotificationPermState();
+      const prefs = loadPreemptivePrefs();
+      const statusEl = document.getElementById('notif-sys-perm-status');
+      const modalBtn = document.getElementById('btn-notif-sys-perm');
+      const svcBtn = document.getElementById('btn-preempt-enable-sys');
+      const chkEl = document.getElementById('notif-auto-toast-chk');
+      if (chkEl) chkEl.checked = prefs.autoNotify !== false;
+
+      let statusText = 'In-App Alerts Active';
+      let btnText = 'Enable System Alerts';
+      if (state === 'granted') {
+        statusText = isNativeAndroidApp() ? 'Android System Alerts ON ✓' : 'Browser System Alerts ON ✓';
+        btnText = 'System Alerts ON ✓';
+      } else if (state === 'denied') {
+        statusText = 'Browser Alerts Blocked (In-App Active)';
+        btnText = 'Alerts Blocked in Browser';
+      } else if (state === 'unsupported') {
+        statusText = 'In-App Alerts Active';
+        btnText = 'In-App Alerts Active';
+      }
+      if (statusEl) statusEl.textContent = statusText;
+      if (modalBtn) modalBtn.textContent = btnText;
+      if (svcBtn) svcBtn.textContent = state === 'granted' ? 'Alerts ON ✓' : 'Enable Alerts';
+    }
+
+    async function requestPulseObdNotificationPermission() {
+      if (isNativeAndroidApp() && typeof window.PulseOBDAndroid.requestNotificationPermission === 'function') {
+        try {
+          window.PulseOBDAndroid.requestNotificationPermission();
+          updateNotificationPermissionUi();
+          return true;
+        } catch (_) {}
+      }
+      if (typeof Notification !== 'undefined' && typeof Notification.requestPermission === 'function') {
+        try {
+          const res = await Notification.requestPermission();
+          updateNotificationPermissionUi();
+          if (res === 'granted') {
+            dispatchSystemNotification(
+              'pulseobd_alerts_enabled',
+              'PulseOBD Maintenance Alerts Enabled',
+              'You will be notified proactively when services, mileage milestones, or OBD-II fixes are due.',
+              'upcoming',
+              { force: true }
+            );
+            return true;
+          }
+          return false;
+        } catch (_) {}
+      }
+      showPreemptiveToast({
+        id: 'in_app_alerts_info',
+        severity: 'upcoming',
+        badgeText: 'IN-APP ALERTS ACTIVE',
+        title: 'Preemptive In-App Alerts Are Active',
+        reason: 'Urgent fixes and upcoming maintenance alerts will appear automatically in the header bell, Cockpit strip, and pop-up toasts.',
+        manualId: ''
+      }, { force: true });
+      return false;
+    }
+
+    async function dispatchSystemNotification(tag, title, body, severity = 'soon', opts = {}) {
+      const perm = getPreemptiveNotificationPermState();
+      if (perm !== 'granted') return false;
+      const safeTag = String(tag || 'pulseobd_alert');
+      const safeTitle = String(title || 'PulseOBD Maintenance Alert');
+      const safeBody = String(body || '');
+
+      if (isNativeAndroidApp() && typeof window.PulseOBDAndroid.showNativeNotification === 'function') {
+        try {
+          return Boolean(window.PulseOBDAndroid.showNativeNotification(safeTag, safeTitle, safeBody, String(severity || 'soon')));
+        } catch (_) { return false; }
+      }
+      if (typeof navigator !== 'undefined' && navigator.serviceWorker && navigator.serviceWorker.ready) {
+        try {
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise(r => setTimeout(() => r(null), 500))
+          ]);
+          if (reg && typeof reg.showNotification === 'function') {
+            await reg.showNotification(safeTitle, {
+              body: safeBody,
+              tag: safeTag,
+              icon: './icons/icon-192.png',
+              badge: './icons/icon-192.png'
+            });
+            return true;
+          }
+        } catch (_) {}
+      }
+      if (typeof Notification !== 'undefined') {
+        try {
+          new Notification(safeTitle, {
+            body: safeBody,
+            tag: safeTag,
+            icon: './icons/icon-192.png'
+          });
+          return true;
+        } catch (_) {}
+      }
+      return false;
+    }
+
+    function sendTestPreemptiveNotification() {
+      const plan = preemptiveState.lastPlan;
+      const top = plan && plan.activeItems && plan.activeItems[0];
+      const title = top ? `PulseOBD: ${top.title}` : 'PulseOBD Preemptive Maintenance Alert';
+      const body = top ? top.reason : 'Preemptive alerts are working — PulseOBD monitors your mileage, service log, manuals, and OBD-II telemetry.';
+      showPreemptiveToast(top || {
+        id: 'test_notif',
+        severity: 'soon',
+        badgeText: 'TEST NOTIFICATION',
+        title,
+        reason: body,
+        manualId: 'svc_manual_oil_filter'
+      }, { force: true });
+      dispatchSystemNotification('pulseobd_test', title, body, top ? top.severity : 'soon', { force: true });
+    }
+
+    function showPreemptiveToast(item, opts = {}) {
+      const host = document.getElementById('preemptive-toast-host');
+      if (!host || !item) return;
+      if (!opts.force && preemptiveState.toastedSessionIds.has(item.id)) return;
+      preemptiveState.toastedSessionIds.add(item.id);
+
+      const sev = item.severity || 'soon';
+      host.innerHTML = `
+        <div class="preempt-toast sev-${escapeHtml(sev)} space-y-2 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span class="preempt-badge sev-${escapeHtml(sev)} font-mono-num">${escapeHtml(item.badgeText || 'PREEMPTIVE ALERT')}</span>
+              <span class="text-[10px] font-mono-num text-[#5A5F6A]">${escapeHtml(item.sourceLabel || 'PulseOBD Advisor')}</span>
+            </div>
+            <button type="button" onclick="dismissPreemptiveToast()" aria-label="Dismiss notification" class="text-xs px-1.5 py-0.5 rounded hover:bg-[#ECEEF2] text-[#5A5F6A] font-bold shrink-0">✕</button>
+          </div>
+          <div class="font-bold leading-snug">${escapeHtml(item.title)}</div>
+          <p class="text-[11px] text-[#5A5F6A] leading-relaxed">${escapeHtml(item.reason || '')}</p>
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            ${item.manualId ? `<button type="button" onclick="dismissPreemptiveToast(); openManualModal('${escapeHtml(item.manualId)}')" class="px-2.5 py-1 acro-pill-primary text-[11px]">Open Manual →</button>` : ''}
+            <button type="button" onclick="dismissPreemptiveToast(); openNotificationsModal()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">View All Alerts</button>
+            ${item.id && !opts.force ? `<button type="button" onclick="dismissPreemptiveToast(); snoozePreemptiveAlert('${escapeHtml(item.id)}', 7)" class="px-2 py-1 rounded-lg text-[11px] text-[#5A5F6A] hover:underline">Snooze 7d</button>` : ''}
+          </div>
+        </div>
+      `;
+      host.classList.remove('hidden');
+      if (preemptiveState.toastTimerId) clearTimeout(preemptiveState.toastTimerId);
+      preemptiveState.toastTimerId = setTimeout(() => {
+        dismissPreemptiveToast();
+      }, opts.durationMs || 11000);
+    }
+
+    function dismissPreemptiveToast() {
+      const host = document.getElementById('preemptive-toast-host');
+      if (host) host.classList.add('hidden');
+      if (preemptiveState.toastTimerId) {
+        clearTimeout(preemptiveState.toastTimerId);
+        preemptiveState.toastTimerId = null;
+      }
+    }
+
+    function onTogglePreemptiveAutoNotify(checked) {
+      const prefs = loadPreemptivePrefs();
+      prefs.autoNotify = Boolean(checked);
+      savePreemptivePrefs(prefs);
+      updateNotificationPermissionUi();
+    }
+
+    function snoozePreemptiveAlert(alertId, days = 7) {
+      if (!alertId) return;
+      const prefs = loadPreemptivePrefs();
+      prefs.snoozedUntil[alertId] = Date.now() + (Math.max(1, Number(days) || 7) * 86400000);
+      savePreemptivePrefs(prefs);
+      refreshPreemptiveAdvisorAndAlerts({ triggerNotifications: false });
+    }
+
+    function dismissPreemptiveAlert(alertId) {
+      if (!alertId) return;
+      const prefs = loadPreemptivePrefs();
+      prefs.dismissed[alertId] = new Date().toISOString();
+      savePreemptivePrefs(prefs);
+      refreshPreemptiveAdvisorAndAlerts({ triggerNotifications: false });
+    }
+
+    function restoreDismissedPreemptiveAlerts() {
+      const prefs = loadPreemptivePrefs();
+      prefs.snoozedUntil = {};
+      prefs.dismissed = {};
+      savePreemptivePrefs(prefs);
+      refreshPreemptiveAdvisorAndAlerts({ triggerNotifications: false });
+    }
+
+    function renderPreemptiveAlertCardHtml(item, { compact = false, inModal = false } = {}) {
+      const sev = item.severity || 'upcoming';
+      const pct = Math.max(0, Math.min(100, Number(item.progressPct || 0)));
+      const manualMeta = item.manualTitle
+        ? `<div class="rounded-lg px-2.5 py-1.5 bg-white border border-[#E6E8EE] flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+             <span class="font-semibold text-[#222222] truncate">Manual: ${escapeHtml(item.manualTitle.replace(/^Fix Guide:\s*/i, ''))}</span>
+             <span class="font-mono-num text-[10px] text-[#5A5F6A] shrink-0">${escapeHtml([item.manualDifficulty, item.manualEstTime].filter(Boolean).join(' · '))}</span>
+           </div>`
+        : '';
+
+      const actionBtns = [];
+      if (item.manualId) {
+        const openCall = inModal
+          ? `closeNotificationsModal(); openManualModal('${escapeHtml(item.manualId)}')`
+          : `openManualModal('${escapeHtml(item.manualId)}')`;
+        actionBtns.push(`<button type="button" onclick="${openCall}" class="px-2.5 py-1 acro-pill-primary text-[11px] whitespace-nowrap">Open Manual →</button>`);
+      }
+      if (item.actionType === 'service' && item.categoryId) {
+        const logCall = inModal
+          ? `closeNotificationsModal(); switchTab('service'); prefillServiceCategory('${escapeHtml(item.categoryId)}')`
+          : `prefillServiceCategory('${escapeHtml(item.categoryId)}')`;
+        actionBtns.push(`<button type="button" onclick="${logCall}" class="px-2.5 py-1 acro-pill-secondary text-[11px] whitespace-nowrap">Log Done</button>`);
+      } else if (item.actionType === 'odometer') {
+        const odoCall = inModal
+          ? `closeNotificationsModal(); switchTab('service'); setTimeout(() => { document.getElementById('svc-current-odo')?.focus(); }, 120)`
+          : `document.getElementById('svc-current-odo')?.focus()`;
+        actionBtns.push(`<button type="button" onclick="${odoCall}" class="px-2.5 py-1 acro-pill-primary text-[11px] whitespace-nowrap">Enter Odometer</button>`);
+      } else if (item.actionType === 'followup' && item.recordId) {
+        const editCall = inModal
+          ? `closeNotificationsModal(); switchTab('service'); setTimeout(() => { if(typeof editServiceRecord==='function') editServiceRecord('${escapeHtml(item.recordId)}'); }, 180)`
+          : `if(typeof editServiceRecord==='function') editServiceRecord('${escapeHtml(item.recordId)}')`;
+        actionBtns.push(`<button type="button" onclick="${editCall}" class="px-2.5 py-1 acro-pill-secondary text-[11px] whitespace-nowrap">Update / Receipt</button>`);
+      }
+      if (!item.suppressed) {
+        actionBtns.push(`<button type="button" onclick="snoozePreemptiveAlert('${escapeHtml(item.id)}', 7)" class="px-2 py-1 rounded-lg text-[11px] text-[#5A5F6A] hover:underline whitespace-nowrap">Snooze 7d</button>`);
+        if (inModal) {
+          actionBtns.push(`<button type="button" onclick="dismissPreemptiveAlert('${escapeHtml(item.id)}')" class="px-2 py-1 rounded-lg text-[11px] text-[#5A5F6A] hover:underline whitespace-nowrap">Dismiss</button>`);
+        }
+      }
+
+      return `
+        <div class="preempt-card sev-${escapeHtml(sev)} flex flex-col justify-between gap-2 min-w-0">
+          <div class="space-y-1.5 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="preempt-badge sev-${escapeHtml(sev)} font-mono-num">${escapeHtml(item.badgeText)}</span>
+              <span class="text-[10px] font-mono-num text-[#5A5F6A]">${escapeHtml(item.sourceLabel)}</span>
+            </div>
+            <div class="font-bold text-xs text-[#222222] leading-snug">${escapeHtml(item.title)}</div>
+            <p class="text-[11px] text-[#4A4E57] leading-relaxed">${escapeHtml(item.reason)}</p>
+            ${item.partsSpec && !compact ? `<div class="text-[10px] font-mono-num text-[#5A5F6A] leading-snug"><strong>Parts / Spec:</strong> ${escapeHtml(item.partsSpec)}</div>` : ''}
+            <div class="preempt-bar-track">
+              <div class="preempt-bar-fill sev-${escapeHtml(sev)}" style="width: ${pct}%"></div>
+            </div>
+            ${manualMeta}
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+            ${actionBtns.join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openTopPreemptiveManual() {
+      const plan = preemptiveState.lastPlan;
+      const top = plan && plan.activeItems && plan.activeItems[0];
+      if (top && top.manualId) {
+        openManualModal(top.manualId);
+      } else {
+        openNotificationsModal();
+      }
+    }
+
+    function renderPreemptiveUiFromPlan(plan) {
+      if (!plan) return;
+      const active = plan.activeItems || [];
+      const suppressed = plan.suppressedItems || [];
+
+      // 1. Header Notification Bell Badge
+      const bellBadge = document.getElementById('notif-bell-badge');
+      const bellBtn = document.getElementById('btn-notif-bell');
+      if (bellBadge) {
+        bellBadge.textContent = String(active.length);
+        bellBadge.className = `notif-count-badge font-mono-num sev-${plan.highestSeverity || 'ok'}`;
+      }
+      if (bellBtn) {
+        bellBtn.title = active.length
+          ? `${active.length} preemptive maintenance/fix alert(s): ${active[0].title}`
+          : 'All maintenance & OBD-II checks clear';
+      }
+
+      // 2. Cockpit Compact Preemptive Strip
+      const strip = document.getElementById('cockpit-preemptive-strip');
+      if (strip) {
+        if (active.length > 0) {
+          const top = active[0];
+          strip.className = `preempt-strip sev-${top.severity} flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs`;
+          const bEl = document.getElementById('cockpit-preempt-badge');
+          const tEl = document.getElementById('cockpit-preempt-title');
+          const dEl = document.getElementById('cockpit-preempt-detail');
+          const mBtn = document.getElementById('cockpit-preempt-manual-btn');
+          const cEl = document.getElementById('cockpit-preempt-count');
+          if (bEl) {
+            bEl.textContent = top.badgeText;
+            bEl.className = `preempt-badge sev-${top.severity} font-mono-num`;
+          }
+          if (tEl) tEl.textContent = top.title;
+          if (dEl) dEl.textContent = top.projectedDate
+            ? `Est. ${formatPreemptDateShort(top.projectedDate)}${top.kmRem !== null ? ` · ${top.kmRem <= 0 ? Math.abs(top.kmRem).toLocaleString() + ' km overdue' : top.kmRem.toLocaleString() + ' km left'}` : ''}`
+            : (top.reason.length > 105 ? top.reason.slice(0, 102) + '…' : top.reason);
+          if (mBtn) {
+            mBtn.classList.toggle('hidden', !top.manualId);
+          }
+          if (cEl) cEl.textContent = String(active.length);
+        } else {
+          strip.classList.add('hidden');
+        }
+      }
+
+      // 3. Service Tab Preemptive Maintenance Advisor Card
+      _setElText('preempt-center-count', String(active.length));
+      _setElText('preempt-kpi-urgent', String(plan.urgentCount));
+      _setElText('preempt-kpi-soon', String(plan.soonCount));
+      _setElText('preempt-kpi-upcoming', String(plan.upcomingCount));
+      _setElText('preempt-kpi-pace', `${plan.paceIsMeasured ? '' : '~'}${plan.paceDailyKm.toFixed(1)} km/day`);
+      _setElText('preempt-kpi-pace-sub', plan.paceIsMeasured
+        ? `Measured · Est. ${plan.paceYearlyKm.toLocaleString()} km/yr`
+        : `Estimated · Log 2+ odo pts to personalize`);
+
+      const pacePill = document.getElementById('preempt-pace-pill');
+      if (pacePill) {
+        pacePill.textContent = plan.effectiveOdoKm !== null
+          ? `ODO ${plan.effectiveOdoKm.toLocaleString()} KM · ${active.length} ALERT${active.length === 1 ? '' : 'S'}`
+          : `${active.length} ACTIVE ALERT${active.length === 1 ? '' : 'S'}`;
+      }
+
+      const sumLine = document.getElementById('preempt-summary-line');
+      if (sumLine) {
+        if (plan.urgentCount > 0) {
+          sumLine.textContent = `${plan.urgentCount} urgent fix / overdue item(s) require prompt attention, plus ${plan.soonCount} due soon and ${plan.upcomingCount} upcoming.`;
+        } else if (plan.soonCount > 0) {
+          sumLine.textContent = `${plan.soonCount} maintenance or check item(s) due soon — review parts specs & DIY manuals below before they become overdue.`;
+        } else if (active.length > 0) {
+          sumLine.textContent = `No urgent issues. Tracking ${active.length} upcoming check(s) & advisories using your mileage, service log, manuals, and OBD-II telemetry.`;
+        } else {
+          sumLine.textContent = 'All scheduled services, mileage milestones, and OBD-II checks are currently clear!';
+        }
+      }
+
+      const listEl = document.getElementById('svc-preemptive-list');
+      if (listEl) {
+        if (!active.length) {
+          listEl.innerHTML = `<div class="md:col-span-2 acro-well rounded-xl p-4 text-[#047857] font-semibold">All clear! No overdue services, approaching mileage milestones, or OBD-II fault precursors detected for ${escapeHtml(plan.vin)}.</div>`;
+        } else {
+          listEl.innerHTML = active.slice(0, 6).map(item => renderPreemptiveAlertCardHtml(item, { compact: false, inModal: false })).join('');
+        }
+      }
+
+      // 4. Refresh Notification Center Modal if currently open
+      const modal = document.getElementById('notif-center-modal');
+      if (modal && !modal.classList.contains('hidden')) {
+        renderNotificationCenterModal();
+      }
+      updateNotificationPermissionUi();
+    }
+
+    function setNotificationCenterFilter(filterKey) {
+      preemptiveState.activeFilter = filterKey || 'all';
+      renderNotificationCenterModal();
+    }
+
+    function renderNotificationCenterModal() {
+      const plan = preemptiveState.lastPlan;
+      const bodyEl = document.getElementById('notif-center-body');
+      const filterEl = document.getElementById('notif-filter-bar');
+      const pillEl = document.getElementById('notif-modal-status-pill');
+      const restoreBtn = document.getElementById('btn-notif-restore-snoozed');
+      if (!bodyEl || !plan) return;
+
+      const active = plan.activeItems || [];
+      const suppressed = plan.suppressedItems || [];
+
+      if (pillEl) {
+        pillEl.textContent = active.length ? `${active.length} ACTIVE ALERT${active.length === 1 ? '' : 'S'}` : 'ALL CLEAR ✓';
+        pillEl.className = `preempt-badge sev-${plan.highestSeverity === 'ok' ? 'upcoming' : plan.highestSeverity} font-mono-num`;
+      }
+      if (restoreBtn) {
+        restoreBtn.classList.toggle('hidden', suppressed.length === 0);
+        restoreBtn.textContent = `Restore Snoozed / Dismissed (${suppressed.length})`;
+      }
+
+      const tabs = [
+        { id: 'all', label: `All (${active.length})` },
+        { id: 'urgent', label: `Urgent / Fixes (${plan.urgentCount})` },
+        { id: 'soon', label: `Due Soon (${plan.soonCount})` },
+        { id: 'upcoming', label: `Upcoming & Follow-Up (${plan.upcomingCount})` },
+        { id: 'snoozed', label: `Snoozed (${suppressed.length})` }
+      ];
+      if (filterEl) {
+        filterEl.innerHTML = tabs.map(t => {
+          const isAct = preemptiveState.activeFilter === t.id;
+          return `<button type="button" onclick="setNotificationCenterFilter('${t.id}')" class="wizard-step-chip ${isAct ? 'active' : ''}">${escapeHtml(t.label)}</button>`;
+        }).join('');
+      }
+
+      let shown = active;
+      if (preemptiveState.activeFilter === 'urgent') {
+        shown = active.filter(x => x.severity === 'critical' || x.severity === 'urgent');
+      } else if (preemptiveState.activeFilter === 'soon') {
+        shown = active.filter(x => x.severity === 'soon');
+      } else if (preemptiveState.activeFilter === 'upcoming') {
+        shown = active.filter(x => x.severity === 'upcoming' || x.severity === 'advisory');
+      } else if (preemptiveState.activeFilter === 'snoozed') {
+        shown = suppressed;
+      }
+
+      if (!shown.length) {
+        bodyEl.innerHTML = `<div class="acro-well rounded-xl p-5 text-center text-[#5A5F6A]">No alerts in this filter right now. PulseOBD continuously watches your mileage pace, service schedule, repair follow-ups, and OBD-II sensors.</div>`;
+        return;
+      }
+
+      bodyEl.innerHTML = shown.map(item => renderPreemptiveAlertCardHtml(item, { compact: false, inModal: true })).join('');
+    }
+
+    async function openNotificationsModal(filterKey) {
+      if (filterKey) preemptiveState.activeFilter = filterKey;
+      await refreshPreemptiveAdvisorAndAlerts({ triggerNotifications: false });
+      renderNotificationCenterModal();
+      const modal = document.getElementById('notif-center-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeNotificationsModal() {
+      const modal = document.getElementById('notif-center-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function refreshPreemptiveAdvisorAndAlerts(opts = {}) {
+      if (preemptiveState.refreshInFlight) return preemptiveState.lastPlan;
+      preemptiveState.refreshInFlight = true;
+      try {
+        const vin = normalizeVinString(opts.vin || getServiceSelectedVin() || getActiveVin());
+        const meta = opts.meta || (typeof getServiceMetaForVin === 'function' ? await getServiceMetaForVin(vin) : null);
+        const records = opts.records || (typeof getServiceRecordsForVin === 'function' ? await getServiceRecordsForVin(vin) : []);
+        const telemetry = opts.telemetry || appState.current || SNAPSHOTS.snap1;
+
+        const plan = computePreemptiveMaintenancePlan(vin, meta, records, telemetry);
+        preemptiveState.lastPlan = plan;
+        renderPreemptiveUiFromPlan(plan);
+
+        // Proactive notification dispatch ONLY for genuinely urgent/due-soon alerts (avoid demo static-fuel toast spam)
+        if (opts.triggerNotifications) {
+          const prefs = loadPreemptivePrefs();
+          const highPriority = (plan.activeItems || []).filter(x => {
+            if (x.id === 'obd_adv_low_fuel' && appState.source !== 'live_obd') return false;
+            return x.severity === 'critical' || x.severity === 'urgent' || x.severity === 'soon';
+          });
+          if (prefs.autoNotify !== false && highPriority.length > 0) {
+            const top = highPriority[0];
+            if (!preemptiveState.toastedSessionIds.has(top.id)) {
+              showPreemptiveToast(top);
+            }
+            if (getPreemptiveNotificationPermState() === 'granted' && prefs.pushedFingerprints[top.id] !== top.fingerprint) {
+              prefs.pushedFingerprints[top.id] = top.fingerprint;
+              savePreemptivePrefs(prefs);
+              dispatchSystemNotification(top.id, `PulseOBD: ${top.title}`, top.reason, top.severity);
+            }
+          }
+        }
+        return plan;
+      } catch (_) {
+        return preemptiveState.lastPlan;
+      } finally {
+        preemptiveState.refreshInFlight = false;
+      }
+    }
+
     function initMobilePublishAndNativeBridge() {
       updateInstallPhoneUi();
       initSetupGuideUi();
       initOnboardingWizardUi();
+      updateNotificationPermissionUi();
       registerPulseObdServiceWorker();
       if (isNativeAndroidApp()) {
         refreshNativeAndroidBondedList();
@@ -19166,6 +20438,8 @@
     document.addEventListener('keydown', (ev) => {
       if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
       if (ev.key === 'Escape') {
+        const nc = document.getElementById('notif-center-modal');
+        if (nc && !nc.classList.contains('hidden')) { closeNotificationsModal(); return; }
         const sw = document.getElementById('setup-wizard-modal');
         if (sw && !sw.classList.contains('hidden')) { closeSetupWizard(); return; }
         const sg = document.getElementById('setup-guide-modal');
@@ -19197,12 +20471,13 @@
 
     window.__handleAndroidBack = function() {
       const modals = [
+        ['notif-center-modal', () => closeNotificationsModal()],
         ['setup-wizard-modal', () => closeSetupWizard()],
         ['setup-guide-modal', () => closeSetupGuideModal()],
         ['phone-install-modal', () => closePhoneInstallModal()],
         ['svc-lightbox-modal', () => typeof closeServiceLightbox === 'function' && closeServiceLightbox()],
         ['svc-camera-modal', () => typeof closeServiceCameraModal === 'function' && closeServiceCameraModal()],
-        ['manual-reader-modal', () => typeof closeManualReaderModal === 'function' && closeManualReaderModal()],
+        ['manual-reader-modal', () => typeof closeManualModal === 'function' && closeManualModal()],
         ['custom-manual-modal', () => typeof closeCustomManualModal === 'function' && closeCustomManualModal()]
       ];
       for (const [id, closeFn] of modals) {
@@ -19241,6 +20516,9 @@
       .then(() => {
         updateVehicleIdentityDom();
         if (typeof refreshGraphsMileageUi === 'function') refreshGraphsMileageUi();
+        if (typeof refreshPreemptiveAdvisorAndAlerts === 'function') {
+          refreshPreemptiveAdvisorAndAlerts({ triggerNotifications: true }).catch(() => {});
+        }
         if (appState.activeTab === 'passport') renderAllVariablesTable({ force: true });
         if (appState.activeTab === 'bluetooth') refreshPassiveSessionsUi();
         if (appState.activeTab === 'history') refreshHistoryTab();
