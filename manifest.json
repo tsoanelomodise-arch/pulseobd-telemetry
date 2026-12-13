@@ -1,10 +1,60 @@
 {
-  "name": "PulseOBD — VW Polo 1.2 TSI Telemetry",
+  "id": "./index.html",
+  "name": "PulseOBD — OBD-II Telemetry & Diagnostics Studio",
   "short_name": "PulseOBD",
-  "description": "Strictly read-only mobile and web OBD-II telemetry studio with live graphs, Mode 06 diagnostics, and real-time cloud streaming.",
+  "description": "Strictly read-only mobile and web OBD-II telemetry studio with live graphs, Fault Codes scanner, Mileage Tracker, 22 User Manuals, and permanent Bluetooth auto-connect.",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "background_color": "#FFFFFF",
   "theme_color": "#222222",
-  "orientation": "any"
+  "orientation": "any",
+  "categories": ["auto", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Cockpit",
+      "short_name": "Cockpit",
+      "url": "./index.html?tab=cockpit",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Fault Codes",
+      "short_name": "Faults",
+      "url": "./index.html?tab=infographics",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Service & Manuals",
+      "short_name": "Service",
+      "url": "./index.html?tab=service",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Bluetooth OBD",
+      "short_name": "Bluetooth",
+      "url": "./index.html?tab=bluetooth",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

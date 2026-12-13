@@ -8,3 +8,9 @@ bridge/live_telemetry_latest.json
 firebase.local.json
 bridge/firebase.local.json
 *.local.json
+*.jks
+*.keystore
+android-app/build/
+android-app/assets/www/
+android-app/*.apk
+PulseOBD.apk

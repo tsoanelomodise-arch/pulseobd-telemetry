@@ -434,6 +434,31 @@ if (fs.existsSync(LOCAL_VH)) {
   mirrorDirectory(LOCAL_VH, vhFolderId);
   console.log("Drive vehicle_history/ mirror complete (folder " + vhFolderId + ")");
 }
+
+const LOCAL_ICONS = path.join(process.env.REPO_DIR, "icons");
+if (fs.existsSync(LOCAL_ICONS)) {
+  const iconsFolderId = ensureDriveFolder(ROOT_DRIVE_ID, "icons");
+  mirrorDirectory(LOCAL_ICONS, iconsFolderId);
+  console.log("Drive icons/ mirror complete (folder " + iconsFolderId + ")");
+}
+
+function upsertRootDriveFile(localPath, mime) {
+  if (!fs.existsSync(localPath)) return;
+  const baseName = path.basename(localPath);
+  const remoteEntries = listDriveFolder(ROOT_DRIVE_ID);
+  const existing = remoteEntries.find(e => e.name === baseName && e.mimeType !== "application/vnd.google-apps.folder");
+  if (existing && existing.id) {
+    execFileSync("gdrive", ["mutate", "update", existing.id, localPath, "--mime-type", mime], { stdio: "inherit" });
+    console.log("Updated Drive root file:", baseName, "(" + existing.id + ")");
+  } else {
+    const up = gdriveJson(["mutate", "upload", localPath, "--parent", ROOT_DRIVE_ID, "--mime-type", mime, "--json"]);
+    const upId = (up && (up.id || (up.file && up.file.id))) || "uploaded";
+    console.log("Uploaded Drive root file:", baseName, "(" + upId + ")");
+  }
+}
+
+upsertRootDriveFile(path.join(process.env.REPO_DIR, "sw.js"), "application/javascript");
+upsertRootDriveFile(path.join(process.env.REPO_DIR, "PulseOBD.apk"), "application/vnd.android.package-archive");
 '
 
 echo "=== [5/5] Committing & pushing to GitHub main + waiting for Pages build ==="

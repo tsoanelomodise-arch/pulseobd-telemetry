@@ -5,7 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>PulseOBD — Cloud-Connected OBD-II Mobile & Web Telemetry Studio</title>
   <meta name="description" content="Strictly read-only mobile and web OBD-II telemetry cockpit with Real-Time Cloud Streaming for remote viewing of all 124 vehicle variables." />
-  <link rel="icon" href="data:," />
+  <meta name="theme-color" content="#222222" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PulseOBD" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
   <script>
     (function() {
       try {
@@ -757,6 +764,33 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(128, 128, 136, 0.28); border-radius: 9999px; }
+    .phone-install-dialog {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #E6E8EE;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+    }
+    html.dark .phone-install-dialog {
+      background: #17171B;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .qr-frame-box {
+      display: inline-flex;
+      padding: 6px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #E6E8EE;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+    .qr-frame-box svg {
+      display: block;
+      width: 112px;
+      height: 112px;
+    }
     /* Animations removed to minimize mobile compositor & battery overhead */
   </style>
 </head>
@@ -836,6 +870,13 @@
               <line x1="12" y1="18" x2="12.01" y2="18" />
             </svg>
             <span id="phone-view-label">Mobile View</span>
+          </button>
+
+          <button id="btn-install-phone" type="button" onclick="openPhoneInstallModal()" title="Install PulseOBD on your Android phone (Native APK or Offline Web App)" class="h-8 text-xs px-2.5 rounded-lg bg-[#ECFDF5] hover:bg-[#D1FAE5] border border-[#A7F3D0] text-[#047857] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 transition">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="install-phone-label">Install App</span>
           </button>
 
           <button onclick="switchTab('cloud')" class="hidden sm:flex h-8 text-xs px-3 acro-pill-primary items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
@@ -2505,6 +2546,43 @@
           <span class="text-xs font-mono-num px-2.5 py-0.5 rounded-full bg-white border border-[#A7F3D0] text-[#047857] font-bold shrink-0">FIREWALL: ARMED</span>
         </div>
 
+        <!-- Native Android APK Bluetooth Engine Card (Auto-shown inside PulseOBD.apk) -->
+        <div id="native-android-bt-card" class="hidden acro-card rounded-xl p-4 space-y-3 border border-[#A7F3D0]">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#047857]">Native Android Bluetooth (Classic SPP + BLE)</span>
+                <span id="native-bt-status-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold">READY</span>
+              </div>
+              <p id="native-bt-subtitle" class="text-xs text-[#5A5F6A] mt-0.5">Permanent OS-bonded auto-connect for Classic SPP (OBDII / ELM327) and BLE adapters — never asks to re-pair.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="refreshNativeAndroidBondedList()" class="text-xs px-3 py-1.5 acro-pill-secondary whitespace-nowrap">Refresh Paired</button>
+              <button type="button" onclick="openNativeAndroidBtSettings()" class="text-xs px-3 py-1.5 acro-pill-secondary whitespace-nowrap">Android BT Settings</button>
+              <button type="button" id="btn-native-bt-forget" onclick="forgetNativeAndroidObd()" class="hidden text-xs px-3 py-1.5 rounded-lg bg-[#FEE2E2] text-[#B91C1C] border border-[#FCA5A5] font-semibold hover:bg-[#FECACA] transition whitespace-nowrap">Forget Saved</button>
+            </div>
+          </div>
+          <div id="native-bt-paired-summary" class="hidden px-3 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46] flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <strong id="native-bt-saved-name" class="font-mono-num">OBDII</strong>
+              <span id="native-bt-saved-meta" class="block text-[11px] text-[#047857] font-mono-num">Auto-reconnect armed on vehicle ignition ON</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="connectNativeAndroidObd()" class="px-3 py-1 acro-pill-primary text-xs whitespace-nowrap">Connect Now</button>
+              <button type="button" onclick="disconnectActivePort({ userInitiated: true })" class="px-3 py-1 acro-pill-secondary text-xs whitespace-nowrap">Disconnect</button>
+            </div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-[11px] text-[#5A5F6A] mb-1.5">
+              <span class="font-semibold">Paired Android Bluetooth Devices (Tap once to pair permanently with PulseOBD)</span>
+              <span id="native-bt-device-count" class="font-mono-num">0 paired</span>
+            </div>
+            <div id="native-bt-bonded-list" class="space-y-1.5 max-h-56 overflow-y-auto">
+              <div class="acro-well rounded-lg p-2.5 text-xs text-[#5A5F6A]">Checking Android paired Bluetooth devices...</div>
+            </div>
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
 
           <div class="acro-card rounded-xl p-4 flex flex-col justify-between">
@@ -2791,6 +2869,91 @@
         <div class="flex items-center gap-2 shrink-0">
           <button type="button" id="svc-lightbox-download" onclick="downloadServiceLightboxPhoto()" class="px-3 py-1.5 acro-pill-primary text-xs whitespace-nowrap">Download Image</button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Install / Publish PulseOBD on Phone Modal -->
+  <div id="phone-install-modal" class="svc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="phone-install-title" onclick="if(event.target===this) closePhoneInstallModal()">
+    <div class="phone-install-dialog">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#ECEEF2]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 id="phone-install-title" class="text-sm sm:text-base font-bold text-[#222222]">Install PulseOBD on Your Android Phone</h4>
+            <span id="phone-install-mode-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold">ANDROID APK + PWA</span>
+          </div>
+          <p class="text-[11px] text-[#5A5F6A] mt-0.5">Choose the Native Android APK for permanent Classic Bluetooth (OBDII) + BLE auto-connect, or install as an offline Chrome Web App.</p>
+        </div>
+        <button type="button" onclick="closePhoneInstallModal()" aria-label="Close install dialog" class="px-2.5 py-1 rounded-lg acro-pill-secondary text-xs font-semibold shrink-0">Close ✕</button>
+      </div>
+
+      <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+        <!-- Option 1: Native Android APK -->
+        <div class="acro-card rounded-xl p-4 flex flex-col justify-between space-y-3 border border-[#A7F3D0]">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#047857]">1. Native Android App (Recommended)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold">APK · SPP + BLE</span>
+            </div>
+            <h5 class="text-sm font-bold text-[#222222]">PulseOBD.apk — Zero Re-Pairing</h5>
+            <p class="text-[11px] text-[#5A5F6A] leading-relaxed">
+              Connects directly to your phone's paired <strong>Classic Bluetooth SPP (OBDII / ELM327)</strong> and <strong>BLE</strong> adapters using Android's native Bluetooth stack — survives restarts and auto-activates when ignition turns ON.
+            </p>
+            <div class="flex items-center gap-3 pt-1">
+              <div class="qr-frame-box shrink-0" aria-label="QR code to download PulseOBD Android APK">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 43 43" width="132" height="132" shape-rendering="crispEdges" role="img"><rect width="43" height="43" fill="#FFFFFF"/><path d="M3 3h7v1h-7zM12 3h1v1h-1zM17 3h1v1h-1zM19 3h1v1h-1zM21 3h3v1h-3zM26 3h1v1h-1zM31 3h1v1h-1zM33 3h7v1h-7zM3 4h1v1h-1zM9 4h1v1h-1zM11 4h2v1h-2zM14 4h3v1h-3zM18 4h1v1h-1zM21 4h1v1h-1zM24 4h2v1h-2zM29 4h3v1h-3zM33 4h1v1h-1zM39 4h1v1h-1zM3 5h1v1h-1zM5 5h3v1h-3zM9 5h1v1h-1zM12 5h3v1h-3zM17 5h3v1h-3zM23 5h2v1h-2zM29 5h1v1h-1zM33 5h1v1h-1zM35 5h3v1h-3zM39 5h1v1h-1zM3 6h1v1h-1zM5 6h3v1h-3zM9 6h1v1h-1zM11 6h2v1h-2zM14 6h1v1h-1zM16 6h2v1h-2zM20 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM27 6h2v1h-2zM30 6h2v1h-2zM33 6h1v1h-1zM35 6h3v1h-3zM39 6h1v1h-1zM3 7h1v1h-1zM5 7h3v1h-3zM9 7h1v1h-1zM13 7h1v1h-1zM15 7h1v1h-1zM19 7h1v1h-1zM22 7h3v1h-3zM26 7h1v1h-1zM28 7h1v1h-1zM31 7h1v1h-1zM33 7h1v1h-1zM35 7h3v1h-3zM39 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM11 8h1v1h-1zM13 8h1v1h-1zM17 8h3v1h-3zM23 8h3v1h-3zM27 8h1v1h-1zM29 8h3v1h-3zM33 8h1v1h-1zM39 8h1v1h-1zM3 9h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM31 9h1v1h-1zM33 9h7v1h-7zM15 10h1v1h-1zM17 10h3v1h-3zM21 10h5v1h-5zM29 10h2v1h-2zM3 11h5v1h-5zM9 11h5v1h-5zM15 11h1v1h-1zM17 11h4v1h-4zM22 11h1v1h-1zM25 11h1v1h-1zM28 11h2v1h-2zM32 11h1v1h-1zM34 11h1v1h-1zM36 11h1v1h-1zM38 11h1v1h-1zM3 12h1v1h-1zM16 12h1v1h-1zM19 12h1v1h-1zM21 12h2v1h-2zM26 12h1v1h-1zM31 12h1v1h-1zM36 12h3v1h-3zM6 13h1v1h-1zM9 13h4v1h-4zM14 13h5v1h-5zM23 13h3v1h-3zM30 13h1v1h-1zM32 13h1v1h-1zM34 13h1v1h-1zM36 13h2v1h-2zM39 13h1v1h-1zM3 14h1v1h-1zM6 14h1v1h-1zM10 14h3v1h-3zM14 14h1v1h-1zM17 14h2v1h-2zM22 14h1v1h-1zM24 14h2v1h-2zM29 14h4v1h-4zM34 14h3v1h-3zM38 14h1v1h-1zM4 15h1v1h-1zM8 15h2v1h-2zM14 15h1v1h-1zM17 15h4v1h-4zM23 15h1v1h-1zM25 15h6v1h-6zM32 15h2v1h-2zM35 15h3v1h-3zM39 15h1v1h-1zM4 16h1v1h-1zM11 16h3v1h-3zM15 16h1v1h-1zM18 16h2v1h-2zM22 16h3v1h-3zM26 16h2v1h-2zM29 16h1v1h-1zM31 16h2v1h-2zM34 16h1v1h-1zM37 16h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h2v1h-2zM12 17h2v1h-2zM16 17h1v1h-1zM18 17h4v1h-4zM23 17h3v1h-3zM27 17h2v1h-2zM30 17h6v1h-6zM37 17h3v1h-3zM3 18h1v1h-1zM7 18h2v1h-2zM10 18h2v1h-2zM13 18h1v1h-1zM15 18h1v1h-1zM19 18h1v1h-1zM23 18h3v1h-3zM31 18h1v1h-1zM33 18h4v1h-4zM39 18h1v1h-1zM4 19h1v1h-1zM6 19h1v1h-1zM9 19h2v1h-2zM12 19h1v1h-1zM15 19h1v1h-1zM17 19h1v1h-1zM20 19h1v1h-1zM25 19h1v1h-1zM27 19h3v1h-3zM32 19h2v1h-2zM35 19h3v1h-3zM39 19h1v1h-1zM3 20h1v1h-1zM5 20h1v1h-1zM7 20h2v1h-2zM10 20h1v1h-1zM22 20h5v1h-5zM31 20h2v1h-2zM34 20h1v1h-1zM37 20h2v1h-2zM8 21h2v1h-2zM13 21h3v1h-3zM17 21h2v1h-2zM23 21h3v1h-3zM27 21h2v1h-2zM30 21h2v1h-2zM33 21h3v1h-3zM37 21h3v1h-3zM5 22h2v1h-2zM8 22h1v1h-1zM13 22h2v1h-2zM18 22h2v1h-2zM21 22h2v1h-2zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h4v1h-4zM39 22h1v1h-1zM3 23h2v1h-2zM6 23h4v1h-4zM13 23h2v1h-2zM16 23h1v1h-1zM18 23h1v1h-1zM20 23h2v1h-2zM23 23h1v1h-1zM25 23h1v1h-1zM27 23h3v1h-3zM32 23h2v1h-2zM35 23h5v1h-5zM5 24h2v1h-2zM12 24h1v1h-1zM15 24h2v1h-2zM19 24h8v1h-8zM28 24h1v1h-1zM31 24h1v1h-1zM34 24h1v1h-1zM38 24h1v1h-1zM4 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h3v1h-3zM16 25h5v1h-5zM23 25h1v1h-1zM30 25h3v1h-3zM35 25h1v1h-1zM37 25h3v1h-3zM5 26h1v1h-1zM7 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM18 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM31 26h2v1h-2zM34 26h2v1h-2zM39 26h1v1h-1zM3 27h2v1h-2zM6 27h4v1h-4zM11 27h1v1h-1zM13 27h1v1h-1zM15 27h4v1h-4zM20 27h1v1h-1zM25 27h4v1h-4zM32 27h2v1h-2zM35 27h5v1h-5zM3 28h1v1h-1zM6 28h3v1h-3zM10 28h4v1h-4zM19 28h1v1h-1zM21 28h3v1h-3zM25 28h2v1h-2zM28 28h1v1h-1zM31 28h1v1h-1zM36 28h3v1h-3zM3 29h1v1h-1zM5 29h2v1h-2zM8 29h2v1h-2zM13 29h3v1h-3zM18 29h2v1h-2zM23 29h2v1h-2zM28 29h3v1h-3zM33 29h1v1h-1zM35 29h1v1h-1zM38 29h2v1h-2zM3 30h1v1h-1zM6 30h3v1h-3zM11 30h1v1h-1zM14 30h1v1h-1zM17 30h1v1h-1zM19 30h1v1h-1zM21 30h1v1h-1zM23 30h3v1h-3zM29 30h5v1h-5zM39 30h1v1h-1zM3 31h1v1h-1zM6 31h7v1h-7zM14 31h1v1h-1zM16 31h2v1h-2zM20 31h1v1h-1zM27 31h3v1h-3zM31 31h5v1h-5zM37 31h1v1h-1zM11 32h3v1h-3zM15 32h1v1h-1zM17 32h1v1h-1zM19 32h5v1h-5zM26 32h1v1h-1zM29 32h3v1h-3zM35 32h1v1h-1zM3 33h7v1h-7zM11 33h3v1h-3zM18 33h1v1h-1zM20 33h1v1h-1zM25 33h1v1h-1zM31 33h1v1h-1zM33 33h1v1h-1zM35 33h2v1h-2zM38 33h2v1h-2zM3 34h1v1h-1zM9 34h1v1h-1zM12 34h1v1h-1zM15 34h1v1h-1zM18 34h2v1h-2zM23 34h5v1h-5zM31 34h1v1h-1zM35 34h1v1h-1zM38 34h1v1h-1zM3 35h1v1h-1zM5 35h3v1h-3zM9 35h1v1h-1zM11 35h2v1h-2zM15 35h3v1h-3zM20 35h1v1h-1zM22 35h1v1h-1zM25 35h1v1h-1zM28 35h11v1h-11zM3 36h1v1h-1zM5 36h3v1h-3zM9 36h1v1h-1zM11 36h1v1h-1zM16 36h1v1h-1zM19 36h1v1h-1zM22 36h5v1h-5zM29 36h1v1h-1zM32 36h2v1h-2zM35 36h5v1h-5zM3 37h1v1h-1zM5 37h3v1h-3zM9 37h1v1h-1zM11 37h1v1h-1zM13 37h4v1h-4zM18 37h1v1h-1zM20 37h1v1h-1zM23 37h1v1h-1zM27 37h1v1h-1zM29 37h1v1h-1zM34 37h1v1h-1zM36 37h1v1h-1zM38 37h2v1h-2zM3 38h1v1h-1zM9 38h1v1h-1zM11 38h1v1h-1zM13 38h2v1h-2zM17 38h1v1h-1zM19 38h1v1h-1zM23 38h2v1h-2zM29 38h4v1h-4zM34 38h1v1h-1zM39 38h1v1h-1zM3 39h7v1h-7zM11 39h1v1h-1zM14 39h2v1h-2zM20 39h1v1h-1zM25 39h5v1h-5zM34 39h1v1h-1zM37 39h3v1h-3z" fill="#111111"/></svg>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 text-[11px] text-[#3B3E45]">
+                <li>Scan QR or tap <strong>Download APK</strong></li>
+                <li>Open <span class="font-mono-num">PulseOBD.apk</span> &amp; allow install once</li>
+                <li>Tap <strong>OBDII</strong> in Bluetooth tab — stays paired forever</li>
+              </ol>
+            </div>
+            <p class="text-[10px] text-[#5A5F6A]">Also mirrored in Google Drive → <span class="font-mono-num">OBD Bluetooth/PulseOBD.apk</span>.</p>
+          </div>
+          <div class="space-y-1.5">
+            <a id="btn-download-android-apk" href="https://github.com/tsoanelomodise-arch/pulseobd-telemetry/releases/latest/download/PulseOBD.apk" target="_blank" rel="noopener" class="w-full py-2.5 px-4 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm">
+              Download PulseOBD.apk (Android)
+            </a>
+            <button type="button" onclick="copyInstallUrl('apk')" class="w-full py-1.5 px-3 acro-pill-secondary text-[11px]">Copy APK Download Link</button>
+          </div>
+        </div>
+
+        <!-- Option 2: Installable Web App (PWA) -->
+        <div class="acro-card rounded-xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#1473E6]">2. Instant Web App (PWA)</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold">OFFLINE · AUTO-UPDATE</span>
+            </div>
+            <h5 class="text-sm font-bold text-[#222222]">Home Screen App (Zero Sideload)</h5>
+            <p class="text-[11px] text-[#5A5F6A] leading-relaxed">
+              Installs directly from Chrome onto your Android home screen with full-screen UI, offline Service Worker caching, and automatic updates whenever new features deploy.
+            </p>
+            <div class="flex items-center gap-3 pt-1">
+              <div class="qr-frame-box shrink-0" aria-label="QR code to open PulseOBD Web App on phone">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 39 39" width="132" height="132" shape-rendering="crispEdges" role="img"><rect width="39" height="39" fill="#FFFFFF"/><path d="M3 3h7v1h-7zM13 3h1v1h-1zM15 3h4v1h-4zM20 3h4v1h-4zM26 3h2v1h-2zM29 3h7v1h-7zM3 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM13 4h1v1h-1zM16 4h5v1h-5zM23 4h1v1h-1zM25 4h1v1h-1zM27 4h1v1h-1zM29 4h1v1h-1zM35 4h1v1h-1zM3 5h1v1h-1zM5 5h3v1h-3zM9 5h1v1h-1zM15 5h2v1h-2zM18 5h1v1h-1zM23 5h2v1h-2zM27 5h1v1h-1zM29 5h1v1h-1zM31 5h3v1h-3zM35 5h1v1h-1zM3 6h1v1h-1zM5 6h3v1h-3zM9 6h1v1h-1zM11 6h3v1h-3zM15 6h1v1h-1zM17 6h2v1h-2zM20 6h1v1h-1zM25 6h3v1h-3zM29 6h1v1h-1zM31 6h3v1h-3zM35 6h1v1h-1zM3 7h1v1h-1zM5 7h3v1h-3zM9 7h1v1h-1zM12 7h1v1h-1zM18 7h2v1h-2zM21 7h4v1h-4zM26 7h1v1h-1zM29 7h1v1h-1zM31 7h3v1h-3zM35 7h1v1h-1zM3 8h1v1h-1zM9 8h1v1h-1zM11 8h2v1h-2zM14 8h2v1h-2zM20 8h2v1h-2zM23 8h1v1h-1zM25 8h1v1h-1zM29 8h1v1h-1zM35 8h1v1h-1zM3 9h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM29 9h7v1h-7zM12 10h3v1h-3zM17 10h1v1h-1zM19 10h1v1h-1zM21 10h2v1h-2zM24 10h4v1h-4zM3 11h5v1h-5zM9 11h4v1h-4zM14 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM25 11h1v1h-1zM27 11h2v1h-2zM30 11h1v1h-1zM32 11h1v1h-1zM34 11h1v1h-1zM3 12h1v1h-1zM5 12h1v1h-1zM7 12h2v1h-2zM10 12h1v1h-1zM13 12h1v1h-1zM15 12h4v1h-4zM21 12h3v1h-3zM26 12h1v1h-1zM29 12h1v1h-1zM33 12h3v1h-3zM3 13h1v1h-1zM7 13h3v1h-3zM13 13h1v1h-1zM16 13h4v1h-4zM24 13h1v1h-1zM27 13h4v1h-4zM32 13h1v1h-1zM34 13h1v1h-1zM5 14h2v1h-2zM8 14h1v1h-1zM11 14h1v1h-1zM15 14h2v1h-2zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h7v1h-7zM31 14h1v1h-1zM33 14h1v1h-1zM4 15h2v1h-2zM9 15h5v1h-5zM15 15h1v1h-1zM17 15h1v1h-1zM20 15h3v1h-3zM25 15h1v1h-1zM28 15h1v1h-1zM30 15h3v1h-3zM5 16h2v1h-2zM8 16h1v1h-1zM10 16h2v1h-2zM20 16h7v1h-7zM29 16h1v1h-1zM34 16h2v1h-2zM3 17h1v1h-1zM6 17h5v1h-5zM12 17h1v1h-1zM14 17h2v1h-2zM18 17h2v1h-2zM23 17h3v1h-3zM28 17h2v1h-2zM34 17h1v1h-1zM3 18h1v1h-1zM5 18h1v1h-1zM7 18h1v1h-1zM10 18h2v1h-2zM14 18h1v1h-1zM17 18h2v1h-2zM23 18h2v1h-2zM27 18h2v1h-2zM33 18h1v1h-1zM4 19h1v1h-1zM9 19h1v1h-1zM14 19h1v1h-1zM19 19h2v1h-2zM23 19h1v1h-1zM25 19h1v1h-1zM27 19h2v1h-2zM30 19h2v1h-2zM34 19h1v1h-1zM3 20h5v1h-5zM10 20h1v1h-1zM12 20h2v1h-2zM15 20h3v1h-3zM19 20h1v1h-1zM22 20h2v1h-2zM26 20h1v1h-1zM29 20h1v1h-1zM32 20h1v1h-1zM34 20h2v1h-2zM3 21h2v1h-2zM8 21h2v1h-2zM12 21h2v1h-2zM16 21h3v1h-3zM24 21h1v1h-1zM28 21h5v1h-5zM34 21h1v1h-1zM3 22h2v1h-2zM6 22h1v1h-1zM11 22h1v1h-1zM13 22h1v1h-1zM15 22h2v1h-2zM21 22h1v1h-1zM24 22h1v1h-1zM28 22h2v1h-2zM31 22h1v1h-1zM33 22h1v1h-1zM3 23h4v1h-4zM9 23h2v1h-2zM15 23h1v1h-1zM17 23h4v1h-4zM23 23h1v1h-1zM25 23h4v1h-4zM30 23h2v1h-2zM34 23h1v1h-1zM3 24h4v1h-4zM11 24h1v1h-1zM13 24h1v1h-1zM19 24h1v1h-1zM21 24h7v1h-7zM29 24h1v1h-1zM32 24h1v1h-1zM34 24h2v1h-2zM3 25h1v1h-1zM5 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM12 25h4v1h-4zM18 25h1v1h-1zM23 25h3v1h-3zM28 25h1v1h-1zM32 25h1v1h-1zM34 25h1v1h-1zM3 26h1v1h-1zM5 26h1v1h-1zM7 26h2v1h-2zM10 26h1v1h-1zM12 26h1v1h-1zM14 26h1v1h-1zM17 26h3v1h-3zM22 26h4v1h-4zM30 26h1v1h-1zM32 26h2v1h-2zM3 27h1v1h-1zM7 27h1v1h-1zM9 27h2v1h-2zM14 27h1v1h-1zM18 27h3v1h-3zM22 27h1v1h-1zM25 27h1v1h-1zM27 27h6v1h-6zM35 27h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM15 28h3v1h-3zM19 28h4v1h-4zM24 28h1v1h-1zM27 28h1v1h-1zM31 28h3v1h-3zM35 28h1v1h-1zM3 29h7v1h-7zM11 29h2v1h-2zM16 29h4v1h-4zM23 29h1v1h-1zM26 29h2v1h-2zM29 29h1v1h-1zM31 29h1v1h-1zM33 29h2v1h-2zM3 30h1v1h-1zM9 30h1v1h-1zM15 30h2v1h-2zM18 30h2v1h-2zM21 30h4v1h-4zM26 30h2v1h-2zM31 30h4v1h-4zM3 31h1v1h-1zM5 31h3v1h-3zM9 31h1v1h-1zM11 31h2v1h-2zM15 31h1v1h-1zM17 31h2v1h-2zM20 31h1v1h-1zM22 31h1v1h-1zM27 31h6v1h-6zM35 31h1v1h-1zM3 32h1v1h-1zM5 32h3v1h-3zM9 32h1v1h-1zM11 32h2v1h-2zM19 32h1v1h-1zM21 32h3v1h-3zM26 32h1v1h-1zM28 32h1v1h-1zM30 32h2v1h-2zM33 32h3v1h-3zM3 33h1v1h-1zM5 33h3v1h-3zM9 33h1v1h-1zM11 33h5v1h-5zM18 33h2v1h-2zM23 33h1v1h-1zM25 33h1v1h-1zM27 33h1v1h-1zM29 33h1v1h-1zM32 33h1v1h-1zM3 34h1v1h-1zM9 34h1v1h-1zM11 34h1v1h-1zM13 34h2v1h-2zM17 34h3v1h-3zM24 34h1v1h-1zM26 34h1v1h-1zM29 34h1v1h-1zM31 34h3v1h-3zM3 35h7v1h-7zM11 35h1v1h-1zM13 35h2v1h-2zM20 35h1v1h-1zM22 35h1v1h-1zM25 35h4v1h-4zM31 35h1v1h-1zM34 35h1v1h-1z" fill="#111111"/></svg>
+              </div>
+              <ol class="list-decimal list-inside space-y-1 text-[11px] text-[#3B3E45]">
+                <li>Open link in <strong>Chrome</strong> on Android</li>
+                <li>Tap <strong>Install Web App Now</strong> below</li>
+                <li>Or tap Chrome menu <strong>⋮ → Install app</strong></li>
+              </ol>
+            </div>
+            <p id="pwa-install-hint" class="text-[11px] font-mono-num text-[#1473E6]">https://tsoanelomodise-arch.github.io/pulseobd-telemetry/</p>
+          </div>
+          <div class="space-y-1.5">
+            <button id="btn-pwa-install-now" type="button" onclick="triggerPwaInstall()" class="w-full py-2.5 px-4 acro-pill-primary text-xs shadow-sm">
+              Install Web App Now (Chrome)
+            </button>
+            <button type="button" onclick="copyInstallUrl('pwa')" class="w-full py-1.5 px-3 acro-pill-secondary text-[11px]">Copy Web App URL</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="phone-install-feedback" class="px-4 py-2.5 border-t border-[#ECEEF2] text-[11px] text-[#5A5F6A] flex flex-wrap items-center justify-between gap-2">
+        <span id="phone-install-status-text">Both options stay strictly Read-Only Safe (Mode 04 / ECU writes permanently blocked).</span>
+        <span id="pwa-sw-badge" class="font-mono-num text-[#047857] font-semibold">PWA Offline Ready</span>
       </div>
     </div>
   </div>
@@ -6791,11 +6954,14 @@
     }
 
     function isScreenWakeHeld() {
-      return isNativeWakeLockActive() || isNoSleepVideoPlaying();
+      return (passiveState.noSleepMode === 'android-native' && Boolean(passiveState.noSleepActive))
+        || isNativeWakeLockActive()
+        || isNoSleepVideoPlaying();
     }
 
     function updateWakeLockUi() {
       const enabled = isKeepScreenEnabled();
+      const androidNativeOn = (passiveState.noSleepMode === 'android-native' && Boolean(passiveState.noSleepActive));
       const nativeOn = isNativeWakeLockActive();
       const videoOn = isNoSleepVideoPlaying();
       const lbl = document.getElementById('passive-wakelock-state');
@@ -6812,6 +6978,12 @@
       if (!enabled) {
         lblText = 'Paused (Manual Off)';
         pillText = 'SCREEN AUTO';
+      } else if (androidNativeOn) {
+        lblText = 'Active (Android Native)';
+        lblCls = 'font-mono-num text-sm text-[#047857]';
+        pillText = 'SCREEN ON';
+        pillCls = 'cursor-pointer text-xs px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-semibold flex items-center gap-1 hover:bg-[#D1FAE5] transition whitespace-nowrap';
+        dotCls = 'w-1.5 h-1.5 rounded-full bg-[#10B981]';
       } else if (nativeOn && videoOn) {
         lblText = 'Active (Dual Lock)';
         lblCls = 'font-mono-num text-sm text-[#047857]';
@@ -7014,6 +7186,18 @@
         return false;
       }
 
+      if (typeof window !== 'undefined' && window.PulseOBDAndroid && typeof window.PulseOBDAndroid.setKeepScreenOn === 'function') {
+        try {
+          window.PulseOBDAndroid.setKeepScreenOn(true);
+          passiveState.wakePendingGesture = false;
+          passiveState.wakeUnsupported = false;
+          passiveState.noSleepActive = true;
+          passiveState.noSleepMode = 'android-native';
+          updateWakeLockUi();
+          return true;
+        } catch (_) {}
+      }
+
       // Layer 2 (Video Keep-Awake): kick off SYNCHRONOUSLY before any await so user gesture token never expires!
       let videoPromise = null;
       if (!isNoSleepVideoPlaying()) {
@@ -7101,6 +7285,13 @@
     async function releaseDriveWakeLock() {
       clearTimeout(_wakeRearmTimer);
       passiveState.wakePendingGesture = false;
+      if (typeof window !== 'undefined' && window.PulseOBDAndroid && typeof window.PulseOBDAndroid.setKeepScreenOn === 'function') {
+        try { window.PulseOBDAndroid.setKeepScreenOn(false); } catch (_) {}
+        if (passiveState.noSleepMode === 'android-native') {
+          passiveState.noSleepActive = false;
+          passiveState.noSleepMode = '';
+        }
+      }
       stopNoSleepVideoFallback();
       try {
         if (passiveState.wakeLock) {
@@ -7227,6 +7418,7 @@
       if (appState.blePollingActive || appState.bleDevice?.gatt?.connected) {
         return `BLE · ${appState.bleDevice?.name || 'OBDII'}`;
       }
+      if (appState.nativeAndroidPollingActive) return `Android BT · ${appState.nativeAndroidDeviceName || 'OBDII'}`;
       if (appState.serialPollingActive || appState.serialPort) return 'Web Serial COM3';
       if (appState.wifiPollTimer || appState.bridgeBtState) return 'Wi-Fi COM3 Bridge';
       return 'Bluetooth OBD-II';
@@ -7234,6 +7426,7 @@
 
     function isLiveObdTransportConnected() {
       return Boolean(
+        appState.nativeAndroidPollingActive ||
         appState.blePollingActive ||
         appState.serialPollingActive ||
         appState.wifiPollTimer ||
@@ -13443,7 +13636,12 @@
       const btn = document.getElementById('btn-scan-faults');
       if (btn) btn.textContent = 'Scanning 03 / 07 / 0A / 02...';
       try {
-        if (appState.blePollingActive && appState.bleWriteChar && appState.bleDevice?.gatt?.connected) {
+        if (appState.nativeAndroidPollingActive && typeof sendNativeAndroidElm === 'function') {
+          logTerminal('[DTC SCAN] Running strictly read-only Mode 03 / 07 / 0A / 0202 scan over Native Android Bluetooth...', 'text-[#1473E6] font-semibold');
+          const res = await runReadOnlyDtcSweep(sendNativeAndroidElm, `Android BT · ${appState.nativeAndroidDeviceName || 'OBDII'}`, 55);
+          const all = [...res.confirmed, ...res.pending, ...res.permanent];
+          logTerminal(`[DTC SCAN] Android BT scan complete: ${all.length} ECU fault(s) ${all.length ? '(' + all.join(', ') + ')' : '(Clean)'}.`, all.length ? 'text-[#B91C1C] font-semibold' : 'text-[#047857] font-semibold');
+        } else if (appState.blePollingActive && appState.bleWriteChar && appState.bleDevice?.gatt?.connected) {
           logTerminal('[DTC SCAN] Running strictly read-only Mode 03 / 07 / 0A / 0202 scan over Web Bluetooth...', 'text-[#1473E6] font-semibold');
           const res = await runReadOnlyDtcSweep(sendBleElm, `BLE · ${appState.bleDevice?.name || 'OBDII'}`, 55);
           const all = [...res.confirmed, ...res.pending, ...res.permanent];
@@ -14683,7 +14881,17 @@
         return;
       }
       logTerminal(`> ${check.clean}`, 'text-[#1473E6] font-semibold');
-      if (appState.serialWriter) {
+      if (appState.nativeAndroidPollingActive && typeof sendNativeAndroidElm === 'function') {
+        try {
+          const resp = await sendNativeAndroidElm(check.clean, 2000);
+          applyElmResponseToState(check.clean, resp);
+          commitLiveFrame();
+          logTerminal(`  [ANDROID BT] ${resp}`, 'text-[#047857] font-semibold');
+          return;
+        } catch (e) {
+          logTerminal(`  [ANDROID BT ERROR] ${e.message}`, 'text-[#B45309]');
+        }
+      } else if (appState.serialWriter) {
         try {
           const resp = await sendSerialElm(check.clean, 2000);
           applyElmResponseToState(check.clean, resp);
@@ -15205,6 +15413,13 @@
       appState.bleManualUnlock = false;
       appState.serialPollingActive = false;
       appState.blePollingActive = false;
+      appState.nativeAndroidPollingActive = false;
+      if (typeof window !== 'undefined' && window.PulseOBDAndroid && typeof window.PulseOBDAndroid.disconnectObd === 'function') {
+        try { window.PulseOBDAndroid.disconnectObd(); } catch (_) {}
+      }
+      if (opts && opts.forgetPaired && typeof window !== 'undefined' && window.PulseOBDAndroid && typeof window.PulseOBDAndroid.forgetSavedDevice === 'function') {
+        try { window.PulseOBDAndroid.forgetSavedDevice(); } catch (_) {}
+      }
       appState.bleYieldUntil = 0;
       if (bleWaiter) {
         try { bleWaiter(); } catch (_) { bleWaiter = null; }
@@ -15859,6 +16074,9 @@
       const forceNewPicker = Boolean(opts && opts.forceNewPicker);
       let bleAlreadyPermittedDev = null;
       requestDriveWakeLock({ fromGesture: true, reason: 'ble-connect' });
+      if (typeof isNativeAndroidApp === 'function' && isNativeAndroidApp()) {
+        return await connectNativeAndroidObd({ forceShowList: forceNewPicker });
+      }
       if (!('bluetooth' in navigator)) {
         logTerminal('[BLE] Web Bluetooth API requires Chrome on Android/Desktop or Bluefy browser on iOS.', 'text-[#B45309]');
         return;
@@ -16097,9 +16315,639 @@
       return await connectWifiBridge({ quiet: true, url: targetUrl });
     }
 
+    // =========================================================================
+    // 10D. NATIVE ANDROID BLUETOOTH (CLASSIC SPP + BLE) & PHONE PWA INSTALLER
+    // =========================================================================
+    const PULSEOBD_PWA_URL = 'https://tsoanelomodise-arch.github.io/pulseobd-telemetry/';
+    const PULSEOBD_APK_URL = 'https://github.com/tsoanelomodise-arch/pulseobd-telemetry/releases/latest/download/PulseOBD.apk';
+    let _deferredPwaPrompt = null;
+    let _nativeCmdSeq = 0;
+    const _nativeCmdPending = new Map();
+    let _nativeCmdQueue = Promise.resolve();
+    let _nativeReconnectTimer = null;
+
+    function isNativeAndroidApp() {
+      return Boolean(typeof window !== 'undefined' && window.PulseOBDAndroid && typeof window.PulseOBDAndroid.getAppInfoJson === 'function');
+    }
+
+    function isStandalonePwaMode() {
+      try {
+        return Boolean(
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)
+          || window.navigator.standalone === true
+        );
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function updateInstallPhoneUi() {
+      const btn = document.getElementById('btn-install-phone');
+      const lbl = document.getElementById('install-phone-label');
+      const modePill = document.getElementById('phone-install-mode-pill');
+      const pwaBtn = document.getElementById('btn-pwa-install-now');
+      const swBadge = document.getElementById('pwa-sw-badge');
+
+      if (isNativeAndroidApp()) {
+        if (btn) {
+          btn.title = 'Running as PulseOBD Native Android App (Classic BT SPP + BLE)';
+        }
+        if (lbl) lbl.textContent = 'Android App';
+        if (modePill) modePill.textContent = 'RUNNING NATIVE ANDROID APK';
+        if (swBadge) swBadge.textContent = 'Native APK · Offline Bundled';
+        return;
+      }
+
+      if (isStandalonePwaMode()) {
+        if (lbl) lbl.textContent = 'Get APK';
+        if (modePill) modePill.textContent = 'PWA INSTALLED · GET APK';
+        if (pwaBtn) pwaBtn.textContent = 'Web App Already Installed ✓';
+      } else if (_deferredPwaPrompt) {
+        if (lbl) lbl.textContent = 'Install App';
+        if (modePill) modePill.textContent = '1-TAP INSTALL READY';
+        if (pwaBtn) pwaBtn.textContent = 'Install Web App Now (1-Tap)';
+      } else {
+        if (lbl) lbl.textContent = 'Install App';
+        if (modePill) modePill.textContent = 'ANDROID APK + PWA';
+        if (pwaBtn) pwaBtn.textContent = 'Install Web App Now (Chrome)';
+      }
+    }
+
+    function openPhoneInstallModal() {
+      const modal = document.getElementById('phone-install-modal');
+      if (!modal) return;
+      updateInstallPhoneUi();
+      modal.classList.remove('hidden');
+    }
+
+    function closePhoneInstallModal() {
+      const modal = document.getElementById('phone-install-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function triggerPwaInstall() {
+      const statusEl = document.getElementById('phone-install-status-text');
+      if (isNativeAndroidApp()) {
+        if (statusEl) statusEl.textContent = 'You are already running the full Native Android APK!';
+        return;
+      }
+      if (isStandalonePwaMode()) {
+        if (statusEl) statusEl.textContent = 'PulseOBD Web App is already installed on your home screen.';
+        return;
+      }
+      if (_deferredPwaPrompt) {
+        try {
+          _deferredPwaPrompt.prompt();
+          const choice = await _deferredPwaPrompt.userChoice;
+          _deferredPwaPrompt = null;
+          updateInstallPhoneUi();
+          if (statusEl) {
+            statusEl.textContent = (choice && choice.outcome === 'accepted')
+              ? 'Installing PulseOBD to your home screen...'
+              : 'Install dismissed — tap Install App anytime or use Chrome ⋮ → Install app.';
+          }
+        } catch (_) {
+          if (statusEl) statusEl.textContent = 'Open Chrome menu (⋮) → "Install app" or "Add to Home screen".';
+        }
+        return;
+      }
+      if (statusEl) {
+        statusEl.textContent = 'On Android Chrome: open https://tsoanelomodise-arch.github.io/pulseobd-telemetry/ then tap Chrome menu (⋮) → "Install app" (or download PulseOBD.apk on the left).';
+      }
+    }
+
+    async function copyInstallUrl(kind) {
+      const target = kind === 'apk' ? PULSEOBD_APK_URL : PULSEOBD_PWA_URL;
+      const statusEl = document.getElementById('phone-install-status-text');
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(target);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = target;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        if (statusEl) statusEl.textContent = `Copied ${kind === 'apk' ? 'APK download' : 'Web App'} URL: ${target}`;
+      } catch (_) {
+        if (statusEl) statusEl.textContent = target;
+      }
+    }
+
+    function registerPulseObdServiceWorker() {
+      if (isNativeAndroidApp()) return;
+      if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+        return;
+      }
+      navigator.serviceWorker.register('./sw.js', { scope: './' })
+        .then(() => {
+          const swBadge = document.getElementById('pwa-sw-badge');
+          if (swBadge) swBadge.textContent = 'Offline Cache Active ✓';
+        })
+        .catch(() => {});
+    }
+
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      _deferredPwaPrompt = ev;
+      updateInstallPhoneUi();
+    });
+
+    window.addEventListener('appinstalled', () => {
+      _deferredPwaPrompt = null;
+      updateInstallPhoneUi();
+      const statusEl = document.getElementById('phone-install-status-text');
+      if (statusEl) statusEl.textContent = 'PulseOBD installed on your phone home screen!';
+    });
+
+    // --- Native Android Bluetooth Engine (Classic SPP RFCOMM + BLE GATT) ---
+    window.__onNativeObdResponse = function(reqId, ok, text) {
+      const entry = _nativeCmdPending.get(String(reqId));
+      if (!entry) return;
+      _nativeCmdPending.delete(String(reqId));
+      clearTimeout(entry.timer);
+      if (ok) {
+        entry.resolve(String(text || ''));
+      } else {
+        entry.reject(new Error(String(text || 'Native Bluetooth command error')));
+      }
+    };
+
+    window.__onNativeObdStatus = function(payloadJson) {
+      let info = null;
+      try {
+        info = typeof payloadJson === 'string' ? JSON.parse(payloadJson) : payloadJson;
+      } catch (_) {
+        return;
+      }
+      if (!info || !info.event) return;
+      const ev = String(info.event);
+      if (ev === 'connected') {
+        appState.nativeAndroidDeviceMac = info.mac || appState.nativeAndroidDeviceMac || '';
+        appState.nativeAndroidDeviceName = info.name || appState.nativeAndroidDeviceName || 'OBDII';
+        appState.nativeAndroidTransport = info.transport || appState.nativeAndroidTransport || 'classic';
+        updateNativeAndroidBtUi();
+      } else if (ev === 'disconnected') {
+        const wasActive = Boolean(appState.nativeAndroidPollingActive);
+        appState.nativeAndroidPollingActive = false;
+        updateNativeAndroidBtUi();
+        if (wasActive && !passiveState.bleUserDisconnected && !appState.bleManualUnlock && isBleAutoReconnectEnabled()) {
+          logTerminal(`[ANDROID BT] Link dropped (${info.reason || 'ignition off / out of range'}) — standing by to auto-reconnect automatically...`, 'text-[#B45309] font-semibold');
+          scheduleNativeAndroidReconnect(2500);
+        }
+      } else if (ev === 'acl_wake' || ev === 'bt_enabled' || ev === 'permissions_granted') {
+        refreshNativeAndroidBondedList();
+        if (!appState.nativeAndroidPollingActive && !passiveState.bleUserDisconnected && !appState.bleManualUnlock && isBleAutoReconnectEnabled()) {
+          logTerminal(`[ANDROID BT] OS wake signal (${ev}) — auto-connecting to paired OBD adapter...`, 'text-[#047857] font-semibold');
+          autoRestoreNativeAndroidObd({ reason: ev }).catch(() => {});
+        }
+      }
+    };
+
+    function getNativeAndroidSavedDevice() {
+      if (!isNativeAndroidApp() || typeof window.PulseOBDAndroid.getSavedDeviceJson !== 'function') return null;
+      try {
+        const raw = window.PulseOBDAndroid.getSavedDeviceJson();
+        if (!raw) return null;
+        const rec = JSON.parse(raw);
+        return (rec && rec.mac) ? rec : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function updateNativeAndroidBtUi() {
+      const card = document.getElementById('native-android-bt-card');
+      if (!card) return;
+      if (!isNativeAndroidApp()) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      const saved = getNativeAndroidSavedDevice();
+      const summary = document.getElementById('native-bt-paired-summary');
+      const nameEl = document.getElementById('native-bt-saved-name');
+      const metaEl = document.getElementById('native-bt-saved-meta');
+      const pillEl = document.getElementById('native-bt-status-pill');
+      const forgetBtn = document.getElementById('btn-native-bt-forget');
+      const primaryBtn = document.getElementById('btn-ble-primary');
+
+      if (saved && saved.mac) {
+        if (summary) summary.classList.remove('hidden');
+        if (forgetBtn) forgetBtn.classList.remove('hidden');
+        const trLabel = (appState.nativeAndroidTransport || saved.transport || 'auto').toUpperCase();
+        if (nameEl) nameEl.textContent = `${saved.name || 'OBDII'} (${saved.mac})`;
+        if (metaEl) {
+          metaEl.textContent = appState.nativeAndroidPollingActive
+            ? (passiveState.ecuOnline ? `LIVE · ${trLabel} · Ignition ON` : `PAIRED · ${trLabel} · Ignition Standby`)
+            : `Remembered permanently (${trLabel}) · Auto-connects when vehicle ignition turns ON`;
+        }
+        if (primaryBtn) primaryBtn.textContent = `Connect ${saved.name || 'OBDII'} (Native Android BT)`;
+      } else {
+        if (summary) summary.classList.add('hidden');
+        if (forgetBtn) forgetBtn.classList.add('hidden');
+        if (primaryBtn) primaryBtn.textContent = 'Connect Paired Android OBD Adapter';
+      }
+
+      if (pillEl) {
+        if (appState.nativeAndroidPollingActive && passiveState.ecuOnline) {
+          pillEl.textContent = 'LIVE · IGNITION ON';
+          pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold';
+        } else if (appState.nativeAndroidPollingActive) {
+          pillEl.textContent = 'IGNITION STANDBY';
+          pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold';
+        } else if (_nativeReconnectTimer) {
+          pillEl.textContent = 'AUTO-RECONNECTING';
+          pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#FEF3C7] border border-[#FDE68A] text-[#B45309] font-mono-num font-bold';
+        } else if (saved && saved.mac) {
+          pillEl.textContent = 'PAIRED · READY';
+          pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold';
+        } else {
+          pillEl.textContent = 'SELECT ADAPTER';
+          pillEl.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold';
+        }
+      }
+    }
+
+    function openNativeAndroidBtSettings() {
+      if (isNativeAndroidApp() && typeof window.PulseOBDAndroid.openBluetoothSettings === 'function') {
+        try { window.PulseOBDAndroid.openBluetoothSettings(); } catch (_) {}
+      }
+    }
+
+    function refreshNativeAndroidBondedList() {
+      if (!isNativeAndroidApp()) return [];
+      const listEl = document.getElementById('native-bt-bonded-list');
+      const countEl = document.getElementById('native-bt-device-count');
+      let devices = [];
+      try {
+        const raw = window.PulseOBDAndroid.getBondedDevicesJson();
+        devices = JSON.parse(raw || '[]');
+        if (!Array.isArray(devices)) devices = [];
+      } catch (_) {
+        devices = [];
+      }
+      const saved = getNativeAndroidSavedDevice();
+      const obdRe = /obd|elm|veepeak|vgate|v-link|vlink|carista|konnwei|foxwell|icar|kw90|anc[eu]l|fixd|bluedriver|bimmer|lelink/i;
+      devices.sort((a, b) => {
+        const aSaved = saved && a.mac === saved.mac ? 2 : 0;
+        const bSaved = saved && b.mac === saved.mac ? 2 : 0;
+        const aObd = obdRe.test(String(a.name || '')) ? 1 : 0;
+        const bObd = obdRe.test(String(b.name || '')) ? 1 : 0;
+        return (bSaved + bObd) - (aSaved + aObd);
+      });
+      if (countEl) countEl.textContent = `${devices.length} paired`;
+      if (listEl) {
+        if (!devices.length) {
+          listEl.innerHTML = `<div class="acro-well rounded-lg p-2.5 text-xs text-[#5A5F6A]">No paired Android Bluetooth devices visible yet. Tap <strong>Android BT Settings</strong> to pair your OBDII adapter once (PIN usually 1234 or 0000), then tap <strong>Refresh Paired</strong>.</div>`;
+        } else {
+          listEl.innerHTML = devices.map((d) => {
+            const mac = String(d.mac || '');
+            const name = String(d.name || 'Bluetooth Device');
+            const tr = String(d.transport || 'auto');
+            const isObd = obdRe.test(name);
+            const isSaved = Boolean(saved && saved.mac === mac);
+            const isLive = Boolean(appState.nativeAndroidPollingActive && appState.nativeAndroidDeviceMac === mac);
+            const badgeHtml = isLive
+              ? '<span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-bold">CONNECTED</span>'
+              : (isSaved
+                ? '<span class="px-2 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] text-[10px] font-bold">SAVED</span>'
+                : (isObd ? '<span class="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-bold">OBD ADAPTER</span>' : ''));
+            return `
+              <div class="acro-well rounded-lg px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <strong class="text-xs text-[#222222] truncate">${escapeHtml(name)}</strong>
+                    ${badgeHtml}
+                  </div>
+                  <span class="block text-[11px] font-mono-num text-[#5A5F6A]">${escapeHtml(mac)} · ${escapeHtml(tr.toUpperCase())}</span>
+                </div>
+                <button type="button" onclick="connectNativeAndroidObd({ mac: '${escapeHtml(mac)}', name: '${escapeHtml(name).replace(/'/g, '&#39;')}', transport: '${escapeHtml(tr)}' })" class="px-3 py-1.5 ${isLive ? 'acro-pill-secondary' : 'acro-pill-primary'} text-[11px] whitespace-nowrap shrink-0">
+                  ${isLive ? 'Active ✓' : (isSaved ? 'Reconnect' : 'Pair Permanently')}
+                </button>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+      updateNativeAndroidBtUi();
+      return devices;
+    }
+
+    function sendNativeAndroidElm(cmd, timeoutMs = 1800) {
+      const check = isCommandReadOnlySafe(cmd);
+      if (!check.ok) return Promise.reject(new Error(check.reason));
+      if (!isNativeAndroidApp() || typeof window.PulseOBDAndroid.sendObdCommandAsync !== 'function') {
+        return Promise.reject(new Error('Native Android Bluetooth bridge unavailable'));
+      }
+      const run = _nativeCmdQueue.then(() => new Promise((resolve, reject) => {
+        const reqId = String(++_nativeCmdSeq);
+        const start = Date.now();
+        const timer = setTimeout(() => {
+          if (_nativeCmdPending.has(reqId)) {
+            _nativeCmdPending.delete(reqId);
+            reject(new Error(`Native BT timeout waiting for ${check.clean}`));
+          }
+        }, Math.max(800, timeoutMs + 500));
+        _nativeCmdPending.set(reqId, {
+          timer,
+          resolve: (txt) => {
+            recordBtRttSample(Date.now() - start);
+            resolve(String(txt || '').replace(/>/g, '').trim());
+          },
+          reject
+        });
+        try {
+          window.PulseOBDAndroid.sendObdCommandAsync(reqId, check.clean, timeoutMs);
+        } catch (err) {
+          clearTimeout(timer);
+          _nativeCmdPending.delete(reqId);
+          reject(err);
+        }
+      }));
+      _nativeCmdQueue = run.catch(() => {});
+      return run;
+    }
+
+    function scheduleNativeAndroidReconnect(delayMs = 4500) {
+      if (_nativeReconnectTimer) clearTimeout(_nativeReconnectTimer);
+      if (!isNativeAndroidApp() || passiveState.bleUserDisconnected || appState.bleManualUnlock || !isBleAutoReconnectEnabled()) {
+        _nativeReconnectTimer = null;
+        updateNativeAndroidBtUi();
+        return;
+      }
+      _nativeReconnectTimer = setTimeout(async () => {
+        _nativeReconnectTimer = null;
+        if (appState.nativeAndroidPollingActive || passiveState.bleUserDisconnected || appState.bleManualUnlock || !isBleAutoReconnectEnabled()) {
+          updateNativeAndroidBtUi();
+          return;
+        }
+        const ok = await autoRestoreNativeAndroidObd({ reason: 'auto-retry' }).catch(() => false);
+        if (!ok && !passiveState.bleUserDisconnected && !appState.bleManualUnlock && isBleAutoReconnectEnabled()) {
+          scheduleNativeAndroidReconnect(Math.min(12000, Math.round(delayMs * 1.4)));
+        }
+      }, delayMs);
+      updateNativeAndroidBtUi();
+    }
+
+    async function forgetNativeAndroidObd() {
+      if (_nativeReconnectTimer) { clearTimeout(_nativeReconnectTimer); _nativeReconnectTimer = null; }
+      await disconnectActivePort({ userInitiated: true, forgetPaired: true });
+      appState.nativeAndroidDeviceMac = '';
+      appState.nativeAndroidDeviceName = '';
+      appState.nativeAndroidTransport = '';
+      refreshNativeAndroidBondedList();
+      logTerminal('[ANDROID BT] Cleared saved OBD adapter. Select any paired device above whenever ready.', 'text-[#5A5F6A]');
+    }
+
+    async function connectNativeAndroidObd(opts = {}) {
+      if (!isNativeAndroidApp()) return false;
+      if (_nativeReconnectTimer) { clearTimeout(_nativeReconnectTimer); _nativeReconnectTimer = null; }
+      passiveState.bleUserDisconnected = false;
+      appState.bleManualUnlock = false;
+      requestDriveWakeLock({ fromGesture: true, reason: 'android-bt' });
+
+      const bonded = refreshNativeAndroidBondedList();
+      const saved = getNativeAndroidSavedDevice();
+      let mac = opts.mac || (saved && saved.mac) || '';
+      let name = opts.name || (saved && saved.name) || '';
+      let transport = opts.transport || (saved && saved.transport) || 'auto';
+
+      if (!mac && !opts.forceShowList) {
+        const obdHit = bonded.find(d => /obd|elm|veepeak|vgate|v-link|vlink|carista|konnwei/i.test(String(d.name || '')));
+        if (obdHit) {
+          mac = obdHit.mac;
+          name = obdHit.name || 'OBDII';
+          transport = obdHit.transport || 'auto';
+        }
+      }
+      if (!mac) {
+        switchTab('bluetooth');
+        logTerminal('[ANDROID BT] Select your paired OBDII adapter from the Native Android Bluetooth list above once — PulseOBD will remember it permanently.', 'text-[#1473E6] font-semibold');
+        return false;
+      }
+
+      const reqId = String(++_nativeCmdSeq);
+      logTerminal(`[ANDROID BT] Connecting permanently to "${name || mac}" (${transport.toUpperCase()})...`, 'text-[#1473E6]');
+      try {
+        const resRaw = await new Promise((resolve, reject) => {
+          const timer = setTimeout(() => {
+            if (_nativeCmdPending.has(reqId)) {
+              _nativeCmdPending.delete(reqId);
+              reject(new Error('Native Android Bluetooth connect timed out (adapter sleeping / out of range)'));
+            }
+          }, 12000);
+          _nativeCmdPending.set(reqId, { timer, resolve, reject });
+          window.PulseOBDAndroid.connectObdAsync(reqId, mac, name || 'OBDII', transport || 'auto');
+        });
+        let info = {};
+        try { info = JSON.parse(resRaw || '{}'); } catch (_) {}
+        appState.nativeAndroidDeviceMac = info.mac || mac;
+        appState.nativeAndroidDeviceName = info.name || name || 'OBDII';
+        appState.nativeAndroidTransport = info.transport || transport || 'classic';
+        appState.nativeAndroidPollingActive = true;
+        changeDataSource('live_obd');
+        refreshNativeAndroidBondedList();
+        runNativeAndroidObdPollingLoop().catch((err) => {
+          logTerminal(`[ANDROID BT LOOP] Note: ${err.message}`, 'text-[#B45309]');
+        });
+        return true;
+      } catch (err) {
+        if (!opts.quiet) {
+          logTerminal(`[ANDROID BT] ${err.message} — kept paired in Ignition Standby & will auto-connect as soon as ignition turns ON.`, 'text-[#B45309] font-semibold');
+        }
+        updateNativeAndroidBtUi();
+        if (isBleAutoReconnectEnabled() && !passiveState.bleUserDisconnected) {
+          scheduleNativeAndroidReconnect(5000);
+        }
+        return false;
+      }
+    }
+
+    async function autoRestoreNativeAndroidObd({ reason = 'startup' } = {}) {
+      if (!isNativeAndroidApp()) return false;
+      if (appState.nativeAndroidPollingActive) return true;
+      if (passiveState.bleUserDisconnected || appState.bleManualUnlock || !isBleAutoReconnectEnabled()) return false;
+      const saved = getNativeAndroidSavedDevice();
+      const bonded = refreshNativeAndroidBondedList();
+      const autoObd = saved && saved.mac
+        ? saved
+        : bonded.find(d => /obd|elm|veepeak|vgate|v-link|vlink|carista|konnwei/i.test(String(d.name || '')));
+      if (!autoObd || !autoObd.mac) return false;
+      return await connectNativeAndroidObd({
+        mac: autoObd.mac,
+        name: autoObd.name || 'OBDII',
+        transport: autoObd.transport || 'auto',
+        quiet: reason !== 'manual'
+      });
+    }
+
+    async function runNativeAndroidObdPollingLoop() {
+      let extIdx = 0;
+      let cycleCount = 0;
+      let idleOffCycles = 0;
+      let consecutiveErrors = 0;
+      const devLabel = `Android BT · ${appState.nativeAndroidDeviceName || 'OBDII'}`;
+      passiveState.ecuOnline = false;
+      passiveState.ecuDiscoveredThisIgnition = false;
+
+      const runWakeDiscovery = async () => {
+        if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+        appState.btRfStats.pidMisses = {};
+        for (const hdrCmd of ['ATH1', 'ATS1']) {
+          if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+          try { await sendNativeAndroidElm(hdrCmd, 900); } catch (_) {}
+        }
+        await discoverLiveVehicleIdentity(sendNativeAndroidElm, devLabel, 50);
+        if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+        await discoverSupportedMode01Pids(sendNativeAndroidElm, 50);
+        if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+        try { await runReadOnlyDtcSweep(sendNativeAndroidElm, devLabel, 50); } catch (_) {}
+        if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+        for (const compactCmd of ['ATH0', 'ATS0']) {
+          if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+          try { await sendNativeAndroidElm(compactCmd, 900); } catch (_) {}
+        }
+        passiveState.ecuDiscoveredThisIgnition = true;
+      };
+
+      try {
+        for (const initCmd of ['ATZ', 'ATE0', 'ATL0', 'ATH1', 'ATS1', 'ATSP0']) {
+          if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+          const r = await sendNativeAndroidElm(initCmd, 2200);
+          logTerminal(`> ${initCmd} → ${r || 'OK'}`, 'text-[#5A5F6A]');
+          await new Promise(w => setTimeout(w, 45));
+        }
+        for (const optCmd of ['ATAT2', 'ATST14', 'ATDP']) {
+          if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+          try {
+            const r = await sendNativeAndroidElm(optCmd, 1100);
+            logTerminal(`> ${optCmd} → ${r || 'OK'}`, 'text-[#5A5F6A]');
+          } catch (_) {}
+        }
+        let wakeProbe = '';
+        try { wakeProbe = await sendNativeAndroidElm('0100', 1800); } catch (_) {}
+        if (parseElmCanBytes(wakeProbe).length > 0) {
+          passiveState.ecuOnline = true;
+          await runWakeDiscovery();
+        } else {
+          for (const compactCmd of ['ATH0', 'ATS0']) {
+            if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) return;
+            try { await sendNativeAndroidElm(compactCmd, 900); } catch (_) {}
+          }
+          logTerminal(`[ANDROID BT] Paired with "${appState.nativeAndroidDeviceName || 'OBDII'}" — ignition is OFF. Standing by to activate automatically on Ignition ON.`, 'text-[#1473E6] font-semibold');
+        }
+
+        passiveState.currentTransportLabel = devLabel;
+        document.getElementById('conn-badge').textContent = passiveState.ecuOnline
+          ? `LIVE ANDROID BT · ${appState.nativeAndroidDeviceName || 'OBDII'} · IGNITION ON`
+          : `PAIRED ANDROID BT · ${appState.nativeAndroidDeviceName || 'OBDII'} · IGNITION STANDBY`;
+        updateNativeAndroidBtUi();
+        updateTripStatusUi();
+        if (passiveState.ecuOnline) maybeAutoStartCloudTx(devLabel);
+
+        while (appState.nativeAndroidPollingActive && !appState.bleManualUnlock) {
+          if (Date.now() < (appState.bleYieldUntil || 0)) {
+            await new Promise(r => setTimeout(r, 300));
+            continue;
+          }
+          cycleCount++;
+          const pacing = getBtPacingConfig();
+          const isIgnitionStandby = !passiveState.ecuOnline;
+          const isParkedLowPower = isIgnitionStandby || ((appState.current.rpm || 0) < 50 && idleOffCycles >= 2);
+          const pidList = isParkedLowPower ? ['010C'] : (pacing.fastPids || FAST_POLL_PIDS);
+          const burstStart = Date.now();
+          try {
+            let sawValidEcuBytes = false;
+            for (const pid of pidList) {
+              if (!appState.nativeAndroidPollingActive || appState.bleManualUnlock) break;
+              const r = await sendNativeAndroidElm(pid, 1000);
+              const parsed = parseElmCanBytes(r);
+              if (parsed.length > 0) sawValidEcuBytes = true;
+              if (passiveState.ecuOnline || parsed.length > 0) {
+                applyElmResponseToState(pid, r);
+              }
+              if (pacing.gapMs > 0) await new Promise(w => setTimeout(w, pacing.gapMs));
+            }
+            if (sawValidEcuBytes) {
+              if (!passiveState.ecuOnline) {
+                passiveState.ecuOnline = true;
+                idleOffCycles = 0;
+                logTerminal('[ANDROID BT IGNITION ON] Vehicle ECU woke up — discovering VIN, PIDs & DTCs automatically!', 'text-[#047857] font-semibold');
+                document.getElementById('conn-badge').textContent = `LIVE ANDROID BT · ${appState.nativeAndroidDeviceName || 'OBDII'} · IGNITION ON`;
+                updateNativeAndroidBtUi();
+                if (!passiveState.ecuDiscoveredThisIgnition) {
+                  await runWakeDiscovery();
+                }
+                maybeAutoStartCloudTx(devLabel);
+              }
+              if (cycleCount % (pacing.extEvery || 2) === 0 && !isParkedLowPower) {
+                const extPool = getFilteredExtendedPids();
+                const extPid = extPool[extIdx % extPool.length];
+                extIdx++;
+                const rExt = await sendNativeAndroidElm(extPid, 1000);
+                trackPidResponseMiss(extPid, rExt);
+                applyElmResponseToState(extPid, rExt);
+              }
+              commitLiveFrame();
+              idleOffCycles = (appState.current.rpm || 0) < 50 ? Math.min(10, idleOffCycles + 1) : 0;
+            } else if (passiveState.ecuOnline) {
+              idleOffCycles++;
+              if (idleOffCycles >= 3) {
+                passiveState.ecuOnline = false;
+                passiveState.ecuDiscoveredThisIgnition = false;
+                document.getElementById('conn-badge').textContent = `PAIRED ANDROID BT · ${appState.nativeAndroidDeviceName || 'OBDII'} · IGNITION STANDBY`;
+                updateNativeAndroidBtUi();
+                logTerminal('[ANDROID BT] Ignition turned OFF — remaining paired in Ignition Standby.', 'text-[#1473E6]');
+              }
+            }
+            consecutiveErrors = 0;
+          } catch (err) {
+            consecutiveErrors++;
+            if (consecutiveErrors >= 3) {
+              logTerminal(`[ANDROID BT] Link interrupted (${err.message}) — auto-reconnecting...`, 'text-[#B45309]');
+              break;
+            }
+          }
+          const burstActiveMs = Date.now() - burstStart;
+          const isHidden = (typeof document !== 'undefined' && document.hidden);
+          const effectiveRestMs = isIgnitionStandby
+            ? Math.max(2600, pacing.framePauseMs || 1500)
+            : computeCoexistRestMs(pacing, burstActiveMs, isParkedLowPower, isHidden);
+          await new Promise(r => setTimeout(r, effectiveRestMs));
+        }
+      } finally {
+        const shouldRetry = Boolean(appState.nativeAndroidPollingActive && !passiveState.bleUserDisconnected && !appState.bleManualUnlock && isBleAutoReconnectEnabled());
+        appState.nativeAndroidPollingActive = false;
+        if (shouldRetry) {
+          try { window.PulseOBDAndroid.disconnectObd(); } catch (_) {}
+          scheduleNativeAndroidReconnect(3500);
+        }
+        updateNativeAndroidBtUi();
+      }
+    }
+
+    function initMobilePublishAndNativeBridge() {
+      updateInstallPhoneUi();
+      registerPulseObdServiceWorker();
+      if (isNativeAndroidApp()) {
+        refreshNativeAndroidBondedList();
+        requestDriveWakeLock({ reason: 'android-startup' });
+      }
+    }
+
     async function autoRestoreAllPairedObd({ reason = 'startup' } = {}) {
       if (appState.bleManualUnlock || !isBleAutoReconnectEnabled()) return false;
       if (isLiveObdTransportConnected()) return true;
+      if (isNativeAndroidApp()) {
+        const nativeOk = await autoRestoreNativeAndroidObd({ reason }).catch(() => false);
+        if (nativeOk) return true;
+      }
       const bleOk = await autoRestorePairedBleDevice({ reason }).catch(() => false);
       if (bleOk) return true;
       const serOk = await autoRestorePairedSerialPort({ reason }).catch(() => false);
@@ -16709,6 +17557,45 @@
     syncSimTimer();
     updatePairedBleUi();
     syncBlePersistenceDiagBanner();
+    initMobilePublishAndNativeBridge();
+
+    window.__handleAndroidBack = function() {
+      const modals = [
+        ['phone-install-modal', () => closePhoneInstallModal()],
+        ['svc-lightbox-modal', () => typeof closeServiceLightbox === 'function' && closeServiceLightbox()],
+        ['svc-camera-modal', () => typeof closeServiceCameraModal === 'function' && closeServiceCameraModal()],
+        ['manual-reader-modal', () => typeof closeManualReaderModal === 'function' && closeManualReaderModal()],
+        ['custom-manual-modal', () => typeof closeCustomManualModal === 'function' && closeCustomManualModal()]
+      ];
+      for (const [id, closeFn] of modals) {
+        const el = document.getElementById(id);
+        if (el && !el.classList.contains('hidden')) {
+          try { closeFn(); } catch (_) {}
+          return 'handled';
+        }
+      }
+      if (appState.activeTab && appState.activeTab !== 'cockpit') {
+        switchTab('cockpit');
+        return 'handled';
+      }
+      return 'exit';
+    };
+
+    if (isNativeAndroidApp() && typeof window.PulseOBDAndroid.saveExportFile === 'function') {
+      const _origAnchorClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function() {
+        try {
+          if (this.download && typeof this.href === 'string' && this.href.startsWith('blob:')) {
+            const fname = this.download;
+            fetch(this.href).then(r => r.text()).then(txt => {
+              window.PulseOBDAndroid.saveExportFile(fname, txt);
+            }).catch(() => {});
+            return;
+          }
+        } catch (_) {}
+        return _origAnchorClick.apply(this, arguments);
+      };
+    }
 
     openDriveDb()
       .then(() => loadOfflineQueueFromDb())
