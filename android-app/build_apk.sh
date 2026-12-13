@@ -103,5 +103,8 @@ fi
   "$BUILD_DIR/aligned.apk"
 
 "$BUILD_TOOLS/apksigner" verify --verbose "$OUT_APK"
-ls -lh "$OUT_APK"
-echo "=== Built & verified native Android APK: $OUT_APK ==="
+mkdir -p "$REPO_DIR/downloads"
+cp "$OUT_APK" "$REPO_DIR/downloads/PulseOBD.apk"
+rm -f "${OUT_APK}.idsig"
+ls -lh "$OUT_APK" "$REPO_DIR/downloads/PulseOBD.apk"
+echo "=== Built & verified native Android APK: $OUT_APK (and downloads/PulseOBD.apk) ==="
