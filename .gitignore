@@ -14,3 +14,4 @@ android-app/build/
 android-app/assets/www/
 android-app/*.apk
 PulseOBD.apk
+*.idsig
