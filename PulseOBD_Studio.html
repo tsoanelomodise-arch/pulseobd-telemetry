@@ -791,6 +791,88 @@
       width: 112px;
       height: 112px;
     }
+    .setup-guide-dialog {
+      width: min(860px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border: 1px solid #E6E8EE;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+    }
+    html.dark .setup-guide-dialog {
+      background: #17171B;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .setup-tab-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid #E6E8EE;
+      background: #F7F8FA;
+      color: #4A4E57;
+      white-space: nowrap;
+      transition: background-color 140ms, border-color 140ms, color 140ms;
+    }
+    .setup-tab-pill:hover {
+      background: #ECEEF2;
+      color: #222222;
+    }
+    .setup-tab-pill.active {
+      background: #222222;
+      border-color: #222222;
+      color: #FFFFFF;
+    }
+    html.dark .setup-tab-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.12);
+      color: #CBD5E1;
+    }
+    html.dark .setup-tab-pill:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+    }
+    html.dark .setup-tab-pill.active {
+      background: #FFFFFF;
+      border-color: #FFFFFF;
+      color: #111111;
+    }
+    .setup-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: #222222;
+      color: #FFFFFF;
+    }
+    html.dark .setup-step-num {
+      background: #E2E8F0;
+      color: #111111;
+    }
+    .setup-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+    }
+    .setup-matrix th, .setup-matrix td {
+      padding: 7px 9px;
+      border-bottom: 1px solid #ECEEF2;
+      text-align: left;
+      vertical-align: top;
+    }
+    html.dark .setup-matrix th, html.dark .setup-matrix td {
+      border-bottom-color: rgba(255, 255, 255, 0.10);
+    }
     /* Animations removed to minimize mobile compositor & battery overhead */
   </style>
 </head>
@@ -877,6 +959,13 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
             <span id="install-phone-label">Install App</span>
+          </button>
+
+          <button id="btn-setup-guide" type="button" onclick="openSetupGuideModal()" title="Step-by-step Setup Instructions for Mobile (Android APK & PWA) and Web (Windows COM3 & Chrome)" class="h-8 text-xs px-2.5 acro-pill-secondary flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+            <span>Setup Guide</span>
           </button>
 
           <button onclick="switchTab('cloud')" class="hidden sm:flex h-8 text-xs px-3 acro-pill-primary items-center gap-1.5 shadow-sm whitespace-nowrap shrink-0">
@@ -2782,6 +2871,25 @@
           </div>
         </div>
 
+        <!-- Step-by-Step Setup Instructions (Mobile & Web) -->
+        <div id="bt-setup-guide-card" class="acro-card rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold uppercase tracking-wider text-[#1473E6]">Setup Instructions · Web &amp; Mobile</span>
+                <span id="bt-setup-detected-pill" class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1473E6] font-mono-num font-bold">AUTO-DETECTED</span>
+              </div>
+              <p class="text-xs text-[#5A5F6A] mt-0.5">Choose your device below for exact one-time pairing &amp; installation steps (Android APK, Mobile PWA, Windows COM3 Bridge, Desktop Web, or Troubleshooting).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="openSetupGuideModal()" class="text-xs px-3 py-1.5 acro-pill-secondary whitespace-nowrap">Expand Full Guide</button>
+              <button type="button" onclick="openPhoneInstallModal()" class="text-xs px-3 py-1.5 acro-pill-primary whitespace-nowrap">Install / QR Codes</button>
+            </div>
+          </div>
+          <div id="bt-setup-guide-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+          <div id="bt-setup-guide-body" class="space-y-2.5"></div>
+        </div>
+
         <div class="acro-card rounded-xl p-5">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
@@ -2953,7 +3061,37 @@
 
       <div id="phone-install-feedback" class="px-4 py-2.5 border-t border-[#ECEEF2] text-[11px] text-[#5A5F6A] flex flex-wrap items-center justify-between gap-2">
         <span id="phone-install-status-text">Both options stay strictly Read-Only Safe (Mode 04 / ECU writes permanently blocked).</span>
-        <span id="pwa-sw-badge" class="font-mono-num text-[#047857] font-semibold">PWA Offline Ready</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closePhoneInstallModal(); openSetupGuideModal()" class="px-2.5 py-1 rounded-lg acro-pill-secondary text-[11px] font-semibold whitespace-nowrap">Full Web &amp; Mobile Setup Guide →</button>
+          <span id="pwa-sw-badge" class="font-mono-num text-[#047857] font-semibold">PWA Offline Ready</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Interactive Web & Mobile Setup Instructions Modal -->
+  <div id="setup-guide-modal" class="svc-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="setup-guide-modal-title" onclick="if(event.target===this) closeSetupGuideModal()">
+    <div class="setup-guide-dialog">
+      <div class="flex items-center justify-between gap-2 px-4 py-3 border-b border-[#ECEEF2]">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h4 id="setup-guide-modal-title" class="text-sm sm:text-base font-bold text-[#222222]">PulseOBD Setup Instructions (Mobile &amp; Web)</h4>
+            <span id="setup-modal-detected-pill" class="text-[11px] px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono-num font-bold">WEB + ANDROID</span>
+          </div>
+          <p class="text-[11px] text-[#5A5F6A] mt-0.5">Complete one-time setup for Android Phone (APK &amp; PWA), Windows PC COM3 Bridge, Desktop Chrome/Edge, and permanent Bluetooth auto-connect.</p>
+        </div>
+        <button type="button" onclick="closeSetupGuideModal()" aria-label="Close setup instructions" class="px-2.5 py-1 rounded-lg acro-pill-secondary text-xs font-semibold shrink-0">Close ✕</button>
+      </div>
+      <div class="p-4 space-y-3.5 text-xs">
+        <div id="setup-modal-tabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="setup-modal-body" class="space-y-3"></div>
+      </div>
+      <div class="px-4 py-2.5 border-t border-[#ECEEF2] text-[11px] text-[#5A5F6A] flex flex-wrap items-center justify-between gap-2">
+        <span id="setup-guide-feedback">Strictly Read-Only OBD-II Firewall is active across Android APK, Web Browser, and Windows Bridge.</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="closeSetupGuideModal(); openPhoneInstallModal()" class="px-3 py-1 acro-pill-secondary text-[11px]">QR Codes &amp; APK Download</button>
+          <button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth')" class="px-3 py-1 acro-pill-primary text-[11px]">Go to Bluetooth Tab</button>
+        </div>
       </div>
     </div>
   </div>
@@ -16932,8 +17070,309 @@
       }
     }
 
+    // =========================================================================
+    // 10E. INTERACTIVE WEB & MOBILE SETUP INSTRUCTIONS ENGINE
+    // =========================================================================
+    let _activeSetupGuideTab = null;
+
+    const SETUP_GUIDE_TABS = [
+      { id: 'mobile_apk', label: 'Android App (APK)', badge: 'Recommended · Mobile' },
+      { id: 'mobile_pwa', label: 'Mobile Web (PWA)', badge: 'Chrome / iOS Bluefy' },
+      { id: 'web_bridge', label: 'Windows PC Bridge', badge: 'COM3 · Zero Re-Pair' },
+      { id: 'web_browser', label: 'Desktop Web', badge: 'Chrome / Edge' },
+      { id: 'troubleshoot', label: 'Troubleshooting', badge: 'Adapter Matrix & Fixes' }
+    ];
+
+    function detectSetupPlatformInfo() {
+      const ua = (typeof navigator !== 'undefined' && navigator.userAgent) ? navigator.userAgent : '';
+      const isAndroid = /Android/i.test(ua);
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const isWin = /Windows/i.test(ua);
+      const isMobile = isAndroid || isIos || (typeof window !== 'undefined' && window.innerWidth <= 768);
+      if (isNativeAndroidApp()) {
+        return { tab: 'mobile_apk', label: 'ANDROID APK ACTIVE' };
+      }
+      if (isAndroid) {
+        return { tab: 'mobile_apk', label: 'ANDROID PHONE DETECTED' };
+      }
+      if (isIos) {
+        return { tab: 'mobile_pwa', label: 'IPHONE / IPAD DETECTED' };
+      }
+      if (isWin || (typeof window !== 'undefined' && window.location && window.location.port === '8765')) {
+        return { tab: 'web_bridge', label: 'WINDOWS PC DETECTED' };
+      }
+      return { tab: isMobile ? 'mobile_pwa' : 'web_browser', label: isMobile ? 'MOBILE WEB' : 'DESKTOP WEB' };
+    }
+
+    function buildSetupStepHtml(num, title, bodyHtml, actionsHtml) {
+      return `
+        <div class="acro-well rounded-xl p-3 flex items-start gap-3">
+          <span class="setup-step-num font-mono-num">${num}</span>
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="text-xs font-bold text-[#222222]">${title}</div>
+            <div class="text-[11px] text-[#4A4E57] leading-relaxed">${bodyHtml}</div>
+            ${actionsHtml ? `<div class="flex flex-wrap items-center gap-1.5 pt-1">${actionsHtml}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSetupGuideTabBody(tabId) {
+      if (tabId === 'mobile_apk') {
+        const runningNative = isNativeAndroidApp();
+        return `
+          <div class="rounded-xl p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <strong>Best for Android Phones &amp; Classic Bluetooth ELM327 (<span class="font-mono-num">OBDII</span>):</strong>
+              <span class="block text-[11px] text-[#047857] mt-0.5">${runningNative ? 'You are already running the native PulseOBD Android APK! Complete Steps 3 & 4 below to lock in permanent pairing.' : 'Supports BOTH Classic Bluetooth SPP (OBDII / ELM327) and BLE GATT natively — survives restarts and auto-connects when ignition turns ON.'}</span>
+            </div>
+            ${runningNative ? '<span class="px-2.5 py-0.5 rounded-full bg-white border border-[#A7F3D0] text-[#047857] font-mono-num font-bold text-[10px]">INSTALLED ✓</span>' : ''}
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${buildSetupStepHtml(
+              1,
+              'Download PulseOBD.apk on Your Phone',
+              'Tap <strong>Download PulseOBD.apk</strong> below, scan the QR code from <strong>Install App</strong>, or open Google Drive on your phone → <span class="font-mono-num font-semibold">OBD Bluetooth / PulseOBD.apk</span>.',
+              `<a href="${PULSEOBD_APK_URL}" download="PulseOBD.apk" class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold text-[11px] transition">Download PulseOBD.apk</a>
+               <button type="button" onclick="closeSetupGuideModal(); openPhoneInstallModal()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Show QR Code</button>`
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Allow APK Installation Once',
+              'Open the downloaded <span class="font-mono-num">PulseOBD.apk</span>. If prompted for <em>Install unknown apps</em>, tap <strong>Settings → Allow from this source</strong>, go back, and tap <strong>Install</strong>. If Play Protect says <em>Unrecognized app</em>, tap <strong>More details → Install anyway</strong>.',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'Pair Your OBD-II Adapter Once in Android Bluetooth',
+              'Plug your adapter into the car\'s 16-pin OBD-II port (driver footwell), turn ignition ON (dash lights on), then open Android <strong>Settings → Bluetooth</strong> and pair <strong>OBDII</strong> once (PIN is usually <span class="font-mono-num font-bold">1234</span> or <span class="font-mono-num font-bold">0000</span>).',
+              runningNative ? `<button type="button" onclick="openNativeAndroidBtSettings()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open Android BT Settings</button>` : ''
+            )}
+            ${buildSetupStepHtml(
+              4,
+              'Tap Your Adapter Once Inside PulseOBD',
+              'Open <strong>PulseOBD</strong>, allow <strong>Nearby devices</strong> permission, go to the <strong>Bluetooth</strong> tab, and tap <strong>OBDII</strong> in the green <strong>Native Android Bluetooth</strong> panel. From now on it reconnects automatically every time you turn the ignition ON.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth')" class="px-2.5 py-1 acro-pill-primary text-[11px]">Open Bluetooth Tab</button>`
+            )}
+          </div>
+        `;
+      }
+
+      if (tabId === 'mobile_pwa') {
+        return `
+          <div class="rounded-xl p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E3A8A]">
+            <strong>Zero-Sideload Home Screen App (Works Offline + Auto-Updates):</strong>
+            <span class="block text-[11px] mt-0.5">Ideal for <strong>BLE 4.0/5.0</strong> OBD adapters (Veepeak, Vgate iCar Pro, Carista) on Android Chrome or iOS <strong>Bluefy</strong>, or for viewing remote Cloud Stream telemetry. <em>(For Classic Bluetooth SPP <span class="font-mono-num">OBDII</span> adapters on Android, use the Native Android APK tab instead.)</em></span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${buildSetupStepHtml(
+              1,
+              'Open the Hosted HTTPS URL on Your Phone',
+              'Open <span class="font-mono-num font-semibold text-[#1473E6] break-all">https://tsoanelomodise-arch.github.io/pulseobd-telemetry/</span> in <strong>Chrome</strong> (Android) or <strong>Bluefy</strong> (iPhone/iPad for BLE). Avoid opening raw <span class="font-mono-num">file://</span> files so permissions stay saved.',
+              `<button type="button" onclick="copyInstallUrl('pwa')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Copy Web App URL</button>`
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Install to Your Home Screen',
+              'Tap <strong>Install App</strong> in the top bar → <strong>Install Web App Now</strong>, or tap Chrome\'s top-right menu (<strong>⋮</strong>) → <strong>Install app / Add to Home screen</strong>. On iPhone Safari, tap <strong>Share → Add to Home Screen</strong>.',
+              `<button type="button" onclick="closeSetupGuideModal(); openPhoneInstallModal()" class="px-2.5 py-1 acro-pill-primary text-[11px]">Open 1-Tap Installer &amp; QR</button>`
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'Pair Your BLE Adapter Once',
+              'Open the <strong>Bluetooth</strong> tab and tap <strong>Pair / Connect Web Bluetooth</strong>. Select your BLE adapter once — PulseOBD keeps it in <strong>Ignition Standby</strong> and activates live telemetry &amp; auto-trip recording as soon as ignition turns ON.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open Bluetooth Tab</button>`
+            )}
+            ${buildSetupStepHtml(
+              4,
+              'One-Time Chrome Flag to Prevent Re-Pairing After Close',
+              'By default, Chrome clears <span class="font-mono-num">getDevices()</span> BLE grants when fully closed. Copy the Chrome flag below, paste it in Chrome\'s address bar, set to <strong>Enabled</strong>, and relaunch Chrome once so it remembers your adapter permanently.',
+              `<button type="button" onclick="copyPermanentBleFlagToClipboard()" class="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] font-semibold text-[11px] hover:bg-[#FEF3C7] transition">Copy Chrome Permanent-Pair Flag</button>`
+            )}
+          </div>
+        `;
+      }
+
+      if (tabId === 'web_bridge') {
+        return `
+          <div class="rounded-xl p-3 bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46]">
+            <strong>Best for Windows Laptops &amp; Classic Bluetooth <span class="font-mono-num">OBDII (COM3)</span>:</strong>
+            <span class="block text-[11px] text-[#047857] mt-0.5">Runs <span class="font-mono-num">Launch_PulseOBD.bat</span> on <span class="font-mono-num">http://localhost:8765</span> with automatic RFCOMM recovery, per-VIN <span class="font-mono-num">vehicle_history/</span> disk archiving, Bluetooth audio coexistence, and optional phone Wi-Fi/Cloud relay.</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${buildSetupStepHtml(
+              1,
+              'Pair OBDII Once in Windows Bluetooth Settings',
+              'Plug the adapter into your car, open Windows <strong>Settings → Bluetooth &amp; devices → Add device → Bluetooth</strong>, select <strong>OBDII</strong>, and enter PIN <span class="font-mono-num font-bold">1234</span> (or <span class="font-mono-num font-bold">0000</span>). Windows assigns an Outgoing Bluetooth Serial COM port (typically <span class="font-mono-num font-bold">COM3</span>).',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Double-Click Launch_PulseOBD.bat',
+              'Inside your local project or synced Google Drive <span class="font-mono-num">OBD Bluetooth</span> folder, double-click <strong>Launch_PulseOBD.bat</strong>. It starts the read-only PowerShell bridge on <span class="font-mono-num">http://localhost:8765</span> and opens PulseOBD Studio automatically on localhost so permissions persist.',
+              `<button type="button" onclick="closeSetupGuideModal(); connectWifiBridge()" class="px-2.5 py-1 rounded-lg bg-[#059669] hover:bg-[#047857] text-white font-semibold text-[11px] transition">Connect Local Bridge (:8765)</button>`
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'Leave It Running — Auto-Wakes on Ignition ON',
+              'If your car is currently OFF, the bridge enters <strong>IGNITION STANDBY</strong> silently and resets stale COM handles automatically. The instant you turn the key ON, it discovers VIN, 124 variables, DTCs, and archives trips into <span class="font-mono-num">vehicle_history/&lt;VIN&gt;/</span>.',
+              ''
+            )}
+            ${buildSetupStepHtml(
+              4,
+              'Optional: Watch Live on Your Phone via Wi-Fi or Cloud',
+              'Connect phone &amp; PC to the same Wi-Fi/hotspot and enter <span class="font-mono-num">http://&lt;PC-IP&gt;:8765</span> in Card 2, OR configure a free Firebase / ntfy relay in the <strong>Cloud Stream</strong> tab to monitor live from anywhere.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('cloud')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open Cloud Stream Tab</button>`
+            )}
+          </div>
+        `;
+      }
+
+      if (tabId === 'web_browser') {
+        return `
+          <div class="rounded-xl p-3 bg-[#EFF6FF] border border-[#BFDBFE] text-xs text-[#1E3A8A]">
+            <strong>Direct Desktop Browser Connection (Chrome / Edge — Zero Software Install):</strong>
+            <span class="block text-[11px] mt-0.5">Connect straight from Chrome or Microsoft Edge on Windows, macOS, or Linux using <strong>Web Serial (COM3)</strong> for Classic BT adapters or <strong>Web Bluetooth</strong> for BLE adapters.</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${buildSetupStepHtml(
+              1,
+              'Open PulseOBD Over HTTPS or Localhost (Not file://)',
+              'Bookmark <span class="font-mono-num font-semibold text-[#1473E6] break-all">https://tsoanelomodise-arch.github.io/pulseobd-telemetry/</span> (or <span class="font-mono-num">http://localhost:8765/</span>). Chrome &amp; Edge permanently remember granted ports/devices only on HTTPS or localhost origins.',
+              `<button type="button" onclick="copyInstallUrl('pwa')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Copy Live Web URL</button>`
+            )}
+            ${buildSetupStepHtml(
+              2,
+              'Classic Bluetooth (COM3) → Use Web Serial SPP',
+              'Pair <strong>OBDII</strong> in OS Bluetooth settings once, then open the <strong>Bluetooth</strong> tab → Card 3 → click <strong>Connect Web Serial (COM3)</strong> and choose the Outgoing <span class="font-mono-num">COM3</span> port. PulseOBD saves the working port index and auto-fails over past unused incoming ports.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth'); connectWebSerial()" class="px-2.5 py-1 acro-pill-primary text-[11px]">Connect Web Serial (COM3)</button>`
+            )}
+            ${buildSetupStepHtml(
+              3,
+              'BLE 4.0/5.0 Adapter → Use Web Bluetooth',
+              'In the <strong>Bluetooth</strong> tab → Card 1 → click <strong>Pair / Connect Web Bluetooth</strong> once. PulseOBD uses passive <span class="font-mono-num">watchAdvertisements()</span> beacons to wake up smoothly without thrashing GATT connections.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth'); connectWebBluetooth()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Connect Web Bluetooth</button>`
+            )}
+            ${buildSetupStepHtml(
+              4,
+              'Optional: Link Local Project Folder for Disk Archiving',
+              'Open the <strong>History</strong> tab and click <strong>Link Project Folder</strong> to let Chrome/Edge write per-VIN trip logs, mileage checkpoints, and service history JSON straight into your local <span class="font-mono-num">vehicle_history/</span> folder.',
+              `<button type="button" onclick="closeSetupGuideModal(); switchTab('history')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open History Tab</button>`
+            )}
+          </div>
+        `;
+      }
+
+      // tabId === 'troubleshoot'
+      return `
+        <div class="acro-well rounded-xl p-3 overflow-x-auto">
+          <div class="text-xs font-bold text-[#222222] mb-2">Which Connection Mode Fits My Device &amp; OBD-II Adapter?</div>
+          <table class="setup-matrix">
+            <thead>
+              <tr class="text-[11px] uppercase tracking-wider text-[#5A5F6A]">
+                <th>Your Device</th>
+                <th>Classic BT SPP (<span class="font-mono-num">OBDII</span> / ELM327)</th>
+                <th>BLE 4.0 / 5.0 (Veepeak / Vgate / Carista)</th>
+              </tr>
+            </thead>
+            <tbody class="text-[#3B3E45]">
+              <tr>
+                <td class="font-semibold text-[#222222]">Android Phone</td>
+                <td><strong class="text-[#047857]">PulseOBD.apk</strong> (Native Android BT — permanent pairing)</td>
+                <td><strong class="text-[#047857]">PulseOBD.apk</strong> or <strong>Chrome PWA</strong> (+ Chrome flag)</td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-[#222222]">Windows PC</td>
+                <td><strong class="text-[#047857]">Launch_PulseOBD.bat</strong> (COM3 Bridge) or <strong>Web Serial</strong></td>
+                <td><strong>Chrome / Edge Web Bluetooth</strong> (HTTPS or localhost)</td>
+              </tr>
+              <tr>
+                <td class="font-semibold text-[#222222]">iPhone / iPad</td>
+                <td>Connect via <strong>PC Bridge Wi-Fi</strong> or <strong>Cloud Stream</strong></td>
+                <td><strong>Bluefy Browser</strong> (Web Bluetooth BLE)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+          ${buildSetupStepHtml(
+            '?',
+            'Bluetooth Keeps Asking to Re-Pair',
+            '1) On Android, install <strong>PulseOBD.apk</strong> (uses Android OS bonded devices — never forgets).<br>2) In Chrome Web Bluetooth, enable <span class="font-mono-num">chrome://flags/#enable-web-bluetooth-new-permissions-backend</span> once.<br>3) Never open via <span class="font-mono-num">file://</span> — use <span class="font-mono-num">https://</span> or <span class="font-mono-num">http://localhost:8765</span>.',
+            `<button type="button" onclick="copyPermanentBleFlagToClipboard()" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Copy Chrome Flag</button>`
+          )}
+          ${buildSetupStepHtml(
+            '?',
+            'Connected but Shows "IGNITION STANDBY" / 0 RPM',
+            'Your OBD-II adapter is powered by the car\'s 12V Pin 16 even when parked, while the engine ECU sleeps until ignition is ON. Turn the key to <strong>KOEO / Start Engine</strong> — PulseOBD automatically wakes VIN, live sensors, DTC scan, and trip recording.',
+            ''
+          )}
+          ${buildSetupStepHtml(
+            '?',
+            'Car Stereo Audio or Phone Calls Stuttering',
+            'In the <strong>Bluetooth</strong> tab under <strong>Multi-Device &amp; Audio Coexistence</strong>, select <strong>Other-BT Priority</strong> (2.4s rest) or <strong>Shared BT Unlock</strong>, or tap <strong>Yield 20s</strong> while pairing another Bluetooth headset.',
+            `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth')" class="px-2.5 py-1 acro-pill-secondary text-[11px]">Open BT Coexistence</button>`
+          )}
+          ${buildSetupStepHtml(
+            '✓',
+            'Strictly Read-Only ECU Protection Guarantee',
+            'PulseOBD permanently blocks <span class="font-mono-num font-bold">Mode 04</span> (clear DTCs), <span class="font-mono-num font-bold">Mode 14</span>, ECU resets, coding, and write commands across Web JavaScript, Windows PowerShell Bridge, and Android Native Java — safe for everyday driving.',
+            `<button type="button" onclick="closeSetupGuideModal(); switchTab('bluetooth'); sendManualCommand('04')" class="px-2.5 py-1 rounded-lg bg-[#FEE2E2] text-[#B91C1C] border border-[#FCA5A5] font-semibold text-[11px] hover:bg-[#FECACA] transition">Test Mode 04 Block</button>`
+          )}
+        </div>
+      `;
+    }
+
+    function renderSetupGuideTarget(tabsId, bodyId, activeTab) {
+      const tabsEl = document.getElementById(tabsId);
+      const bodyEl = document.getElementById(bodyId);
+      if (tabsEl) {
+        tabsEl.innerHTML = SETUP_GUIDE_TABS.map(t => `
+          <button type="button" onclick="switchSetupGuideTab('${t.id}')" class="setup-tab-pill ${t.id === activeTab ? 'active' : ''}" data-setup-tab="${t.id}">
+            <span>${escapeHtml(t.label)}</span>
+          </button>
+        `).join('');
+      }
+      if (bodyEl) {
+        bodyEl.innerHTML = renderSetupGuideTabBody(activeTab);
+      }
+    }
+
+    function switchSetupGuideTab(tabId) {
+      const valid = SETUP_GUIDE_TABS.some(t => t.id === tabId) ? tabId : detectSetupPlatformInfo().tab;
+      _activeSetupGuideTab = valid;
+      renderSetupGuideTarget('bt-setup-guide-tabs', 'bt-setup-guide-body', valid);
+      renderSetupGuideTarget('setup-modal-tabs', 'setup-modal-body', valid);
+    }
+
+    function initSetupGuideUi() {
+      const detected = detectSetupPlatformInfo();
+      const btPill = document.getElementById('bt-setup-detected-pill');
+      const modalPill = document.getElementById('setup-modal-detected-pill');
+      if (btPill) btPill.textContent = detected.label;
+      if (modalPill) modalPill.textContent = detected.label;
+      switchSetupGuideTab(_activeSetupGuideTab || detected.tab);
+    }
+
+    function openSetupGuideModal(initialTab) {
+      const modal = document.getElementById('setup-guide-modal');
+      if (!modal) return;
+      if (initialTab) {
+        switchSetupGuideTab(initialTab);
+      } else {
+        initSetupGuideUi();
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeSetupGuideModal() {
+      const modal = document.getElementById('setup-guide-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
     function initMobilePublishAndNativeBridge() {
       updateInstallPhoneUi();
+      initSetupGuideUi();
       registerPulseObdServiceWorker();
       if (isNativeAndroidApp()) {
         refreshNativeAndroidBondedList();
@@ -17537,6 +17976,12 @@
 
     document.addEventListener('keydown', (ev) => {
       if (ev.defaultPrevented || ev.metaKey || ev.ctrlKey || ev.altKey || ev.repeat) return;
+      if (ev.key === 'Escape') {
+        const sg = document.getElementById('setup-guide-modal');
+        if (sg && !sg.classList.contains('hidden')) { closeSetupGuideModal(); return; }
+        const pi = document.getElementById('phone-install-modal');
+        if (pi && !pi.classList.contains('hidden')) { closePhoneInstallModal(); return; }
+      }
       if (!ev.key || ev.key.toLowerCase() !== 'd') return;
       const target = ev.target;
       if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
@@ -17561,6 +18006,7 @@
 
     window.__handleAndroidBack = function() {
       const modals = [
+        ['setup-guide-modal', () => closeSetupGuideModal()],
         ['phone-install-modal', () => closePhoneInstallModal()],
         ['svc-lightbox-modal', () => typeof closeServiceLightbox === 'function' && closeServiceLightbox()],
         ['svc-camera-modal', () => typeof closeServiceCameraModal === 'function' && closeServiceCameraModal()],
